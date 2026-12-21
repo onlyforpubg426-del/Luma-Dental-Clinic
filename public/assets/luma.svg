@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 44" fill="none" stroke="#102f38" stroke-width="2.25">
+  <path transform="rotate(-80 24 26)" d="M24 17V2"/>
+  <path transform="rotate(-70 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(-60 24 26)" d="M24 17V2"/>
+  <path transform="rotate(-50 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(-40 24 26)" d="M24 17V2"/>
+  <path transform="rotate(-30 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(-20 24 26)" d="M24 17V2"/>
+  <path transform="rotate(-10 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(0 24 26)" d="M24 17V2"/>
+  <path transform="rotate(10 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(20 24 26)" d="M24 17V2"/>
+  <path transform="rotate(30 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(40 24 26)" d="M24 17V2"/>
+  <path transform="rotate(50 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(60 24 26)" d="M24 17V2"/>
+  <path transform="rotate(70 24 26)" d="M24 17V5.5"/>
+  <path transform="rotate(80 24 26)" d="M24 17V2"/>
+  <path d="M5 28Q24 54 43 28" stroke-width="3"/>
+</svg>

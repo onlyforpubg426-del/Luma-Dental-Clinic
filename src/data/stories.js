@@ -1,0 +1,38 @@
+export const stories = [
+  [
+    3,
+    "Maya",
+    "A warmer smile, a lighter shade.",
+    "Maya liked the shape of her teeth. When she looked through photos from her sister’s wedding, she noticed how much their colour had changed.",
+    "She chose whitening with a subtle goal in mind. The illustration keeps the familiar edges of her smile and lifts the warmer tones.",
+    "Warm yellow staining",
+    "Lighter ivory shade",
+  ],
+  [
+    4,
+    "Omar",
+    "Keeping a little character.",
+    "Omar had lived with two small chips for years. He wanted the edges to look even, but he liked the slight differences between his front teeth.",
+    "He chose veneers for the two central teeth. The design softens the chipped edges and narrows the space between them.",
+    "Chipped edges and a narrow gap",
+    "Restored edges on two front teeth",
+  ],
+  [
+    6,
+    "Farah",
+    "One tooth, carefully matched.",
+    "Farah had a gap next to her front tooth. When she brought in an old family photo, she pointed out the small, rounded tooth she remembered.",
+    "That photo guided the shape of a single implant crown. The illustration shows how its colour and curved edge fit beside the neighbouring teeth.",
+    "Missing upper lateral incisor",
+    "Single replacement crown",
+  ],
+  [
+    11,
+    "Bilal",
+    "Room for the front teeth.",
+    "Bilal noticed one front tooth sitting at an angle whenever he watched himself on video calls. He was happy with the colour of his smile.",
+    "He chose clear aligners to address the overlap. The second image shows a more even line across the front teeth while keeping their natural shade.",
+    "Overlapping upper incisors",
+    "Front teeth aligned",
+  ],
+];

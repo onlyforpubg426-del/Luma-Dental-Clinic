@@ -1,0 +1,18 @@
+export const demo = [
+  ["Low", "30 min"],
+  ["Low", "45 min"],
+  ["Moderate", "1 hour"],
+  ["Low", "1 hour"],
+  ["Moderate", "2 visits"],
+  ["High", "4 visits"],
+  ["High", "3–6 mo"],
+  ["Moderate", "2 visits"],
+  ["Moderate", "3 visits"],
+  ["High", "2 visits"],
+  ["High", "18 mo"],
+  ["Moderate", "12 mo"],
+  ["Moderate", "1 visit"],
+  ["High", "2 visits"],
+  ["Low", "30 min"],
+  ["Low", "30 min"],
+];

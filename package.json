@@ -1,0 +1,31 @@
+{
+  "name": "luma-dental-react",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/server.jsx --outDir .ssr && node scripts/render.js",
+    "preview": "vite preview",
+    "test": "node tests/check.js",
+    "lint": "eslint src tests scripts",
+    "test:design": "node tests/design.js",
+    "test:browser": "node tests/interactions.js",
+    "test:audit": "node tests/browser.js && node tests/compare.js"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "motion": "^12.43.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "parse5": "^8.1.1",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "vite": "^8.4.4"
+  }
+}

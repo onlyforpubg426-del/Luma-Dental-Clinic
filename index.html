@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#dcecf2">
+  <meta name="description" content="Meet Luma Dental. Explore general, cosmetic and restorative dentistry and plan your first visit.">
+  <title>Luma Dental | Little details. Big smiles.</title>
+  <script>
+    if (!location.hash && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
+      document.documentElement.classList.add("first-view");
+    }
+    if (/^\/(index\.html)?$/.test(location.pathname) && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+      const poster = new Image();
+      poster.fetchPriority = "high";
+      poster.onload = () => {
+        const root = document.documentElement;
+        root.classList.add("focusing");
+        function finish(event) {
+          if (event && event.animationName !== "hero-focus") return;
+          root.classList.remove("focusing");
+          document.removeEventListener("animationend", finish);
+          document.removeEventListener("animationcancel", finish);
+        }
+        document.addEventListener("animationend", finish);
+        document.addEventListener("animationcancel", finish);
+      };
+      poster.src = "/assets/detail.jpg";
+    }
+  </script>
+  <link rel="icon" href="/assets/luma.svg">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/studio.css">
+  <link rel="stylesheet" href="/editorial.css">
+  <link rel="stylesheet" href="/opening.css">
+  <link rel="stylesheet" href="/luma.css">
+</head>
+<body><div id="root"><!--app--></div><script type="module" src="/src/client.jsx"></script></body></html>
