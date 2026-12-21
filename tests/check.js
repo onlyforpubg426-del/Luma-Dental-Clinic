@@ -46,6 +46,20 @@ for (const path of Object.keys(routes)) {
   const file = path + "index.html",
     html = read("dist" + file);
   const after = audit(html);
+  const social = {};
+  after.meta = after.meta.filter((tag) => {
+    const key = tag.property || tag.name || "";
+    if (!/^(og|twitter):/.test(key)) return true;
+    social[key] = tag.content;
+    return false;
+  });
+  const origin = "https://luma-dental-clinic-lemon.vercel.app";
+  assert.equal(social["og:url"], origin + path);
+  assert.equal(social["og:title"], routes[path].title);
+  assert.equal(social["og:description"], routes[path].description);
+  assert.equal(social["og:image"], origin + "/assets/detail.jpg");
+  assert.equal(social["twitter:image"], social["og:image"]);
+  assert(fs.existsSync("dist/assets/detail.jpg"));
   assert(html.includes("<title>" + routes[path].title + "</title>"), path);
   assert(
     after.meta.some(

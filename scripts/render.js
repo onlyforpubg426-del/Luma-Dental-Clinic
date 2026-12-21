@@ -34,6 +34,34 @@ const landing = shell
     (_, file) =>
       "<style>" + fs.readFileSync("dist" + file, "utf8") + "</style>",
   );
+const origin = "https://luma-dental-clinic-lemon.vercel.app";
+function shareTags(path, route) {
+  const fields = {
+    "og:type": "website",
+    "og:site_name": "Luma Dental",
+    "og:url": origin + path,
+    "og:title": route.title,
+    "og:description": route.description,
+    "og:image": origin + "/assets/detail.jpg",
+    "og:image:type": "image/jpeg",
+    "og:image:width": "1280",
+    "og:image:height": "720",
+    "og:image:alt":
+      "Miniature dentists caring for a giant tooth at Luma Dental",
+    "twitter:card": "summary_large_image",
+    "twitter:image": origin + "/assets/detail.jpg",
+  };
+  return Object.entries(fields)
+    .map(([key, value]) => {
+      const attribute = key.startsWith("og:") ? "property" : "name";
+      const text = value
+        .replaceAll("&", "&amp;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("<", "&lt;");
+      return `<meta ${attribute}="${key}" content="${text}">`;
+    })
+    .join("\n  ");
+}
 for (const [path, route] of Object.entries(routes)) {
   let body = render(route);
   const preload = body.match(/^(?:<link [^>]+>)+/)?.[0] || "";
@@ -62,6 +90,7 @@ for (const [path, route] of Object.entries(routes)) {
       /name="description" content="[^"]*"/,
       'name="description" content="' + route.description + '"',
     )
+    .replace("</title>", () => "</title>\n  " + shareTags(path, route))
     .replace("<!--app-->", () => body.slice(preload.length));
   fs.mkdirSync("dist" + path, { recursive: true });
   fs.writeFileSync("dist" + path + "index.html", html);
