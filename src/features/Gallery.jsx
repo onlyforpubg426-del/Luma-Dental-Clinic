@@ -1,11 +1,37 @@
 import { useState, useEffect, useRef } from "react";
 import { stories } from "../data/stories";
 import { care } from "../data/catalog";
+import TreatmentArt from "../components/TreatmentArt";
 export default function Gallery() {
   const [index, select] = useState(0),
     [x, split] = useState(50),
     [paired, pair] = useState(false),
+    [playing, play] = useState(false),
+    elapsed = useRef(0),
     drag = useRef();
+  useEffect(() => {
+    if (!playing) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const stop = () => play(false);
+    let frame, previous;
+    function sweep(now) {
+      elapsed.current += now - (previous ?? now);
+      previous = now;
+      const t = Math.min(elapsed.current / 4000, 1);
+      split(50 + 50 * Math.sin(2 * Math.PI * t));
+      if (t < 1) frame = requestAnimationFrame(sweep);
+      else {
+        elapsed.current = 0;
+        stop();
+      }
+    }
+    motion.addEventListener("change", stop);
+    frame = requestAnimationFrame(sweep);
+    return () => {
+      cancelAnimationFrame(frame);
+      motion.removeEventListener("change", stop);
+    };
+  }, [playing]);
   useEffect(
     () =>
       select(
@@ -43,6 +69,8 @@ export default function Gallery() {
             aria-pressed={i === index}
             onClick={() => {
               if (index !== i) {
+                elapsed.current = 0;
+                play(false);
                 select(i);
                 if (location.pathname === "/smile-gallery/") {
                   const url = new URL(location.href);
@@ -53,6 +81,7 @@ export default function Gallery() {
               }
             }}
           >
+            <TreatmentArt id={n} />
             {care[n].name}
           </button>
         ))}
@@ -68,6 +97,8 @@ export default function Gallery() {
             style={{ "--split": x + "%" }}
             onPointerDown={(e) => {
               if (paired || !e.isPrimary || e.button !== 0) return;
+              elapsed.current = 0;
+              play(false);
               drag.current = { id: e.pointerId, x };
               e.currentTarget.setPointerCapture(e.pointerId);
               e.currentTarget.classList.add("dragging");
@@ -117,23 +148,38 @@ export default function Gallery() {
                 Math.round(x) + "% before, " + (100 - Math.round(x)) + "% after"
               }
               hidden={paired}
-              onChange={(e) => split(+e.target.value)}
+              onChange={(e) => {
+                elapsed.current = 0;
+                play(false);
+                split(+e.target.value);
+              }}
             />
           </div>
           <div className="viewOptions">
             <span className="dragHint">
               {paired ? "Before & after" : "Drag to compare"}
             </span>
+            {!paired && (
+              <button className="playCompare" onClick={() => play(!playing)}>
+                <svg viewBox="0 0 20 20" aria-hidden="true">
+                  <path d={playing ? "M7 4v12m6-12v12" : "M5 3l11 7-11 7z"} />
+                </svg>
+                {playing ? "Pause" : "Play reveal"}
+              </button>
+            )}
             <button
               className="side"
               aria-pressed={paired}
-              onClick={() => pair(!paired)}
+              onClick={() => {
+                play(false);
+                pair(!paired);
+              }}
             >
               {paired ? "Use slider" : "Side by side"}
             </button>
           </div>
         </div>
-        <div className="caseStory" aria-live="polite">
+        <div className="caseStory" key={index} aria-live="polite">
           <small className="label">
             0{index + 1} / 04 &nbsp; {name}’s story
           </small>

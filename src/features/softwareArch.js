@@ -1,4 +1,5 @@
-import { Vector3 } from "/three.js";
+import T from "./threeRuntime";
+const {Vector3} = T;
 
 // When a browser cannot create a WebGL context, draw the same indexed
 // meshes to a small depth buffer. The raycaster still uses the real scene.

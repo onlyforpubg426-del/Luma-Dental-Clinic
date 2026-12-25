@@ -1,3 +1,4 @@
+import TreatmentArt from "../components/TreatmentArt";
 import { useState, useEffect } from "react";
 export default function Treatments() {
   const [id, set] = useState("");
@@ -46,32 +47,20 @@ export default function Treatments() {
             hidden={id !== "" && id !== "0"}
             id="group-0"
           >
-            <div className="object" style={{ backgroundPosition: "0% 0%" }} />
+            <TreatmentArt className="object" id={0}/>
             <div>
               <small className="label">01</small>
               <h3>General dentistry</h3>
               <a href="/treatments/checkups/">
-                <img
-                  className="careImage"
-                  src="/assets/care-0.webp"
-                  alt="Checkups illustration"
-                />
+                <TreatmentArt className="careImage" id={0}/>
                 Checkups ↗
               </a>
               <a href="/treatments/cleaning/">
-                <img
-                  className="careImage"
-                  src="/assets/care-1.webp"
-                  alt="Cleaning illustration"
-                />
+                <TreatmentArt className="careImage" id={1}/>
                 Cleaning ↗
               </a>
               <a href="/treatments/fillings/">
-                <img
-                  className="careImage"
-                  src="/assets/care-2.webp"
-                  alt="Fillings illustration"
-                />
+                <TreatmentArt className="careImage" id={2}/>
                 Fillings ↗
               </a>
             </div>
@@ -81,32 +70,20 @@ export default function Treatments() {
             hidden={id !== "" && id !== "1"}
             id="group-1"
           >
-            <div className="object" style={{ backgroundPosition: "50% 0%" }} />
+            <TreatmentArt className="object" id={3}/>
             <div>
               <small className="label">02</small>
               <h3>Cosmetic dentistry</h3>
               <a href="/treatments/whitening/">
-                <img
-                  className="careImage"
-                  src="/assets/care-3.webp"
-                  alt="Whitening illustration"
-                />
+                <TreatmentArt className="careImage" id={3}/>
                 Whitening ↗
               </a>
               <a href="/treatments/veneers/">
-                <img
-                  className="careImage"
-                  src="/assets/care-4.webp"
-                  alt="Veneers illustration"
-                />
+                <TreatmentArt className="careImage" id={4}/>
                 Veneers ↗
               </a>
               <a href="/treatments/smile-makeovers/">
-                <img
-                  className="careImage"
-                  src="/assets/care-5.webp"
-                  alt="Smile makeovers illustration"
-                />
+                <TreatmentArt className="careImage" id={5}/>
                 Smile makeovers ↗
               </a>
             </div>
@@ -116,40 +93,24 @@ export default function Treatments() {
             hidden={id !== "" && id !== "2"}
             id="group-2"
           >
-            <div className="object" style={{ backgroundPosition: "100% 0%" }} />
+            <TreatmentArt className="object" id={6}/>
             <div>
               <small className="label">03</small>
               <h3>Restorative dentistry</h3>
               <a href="/treatments/implants/">
-                <img
-                  className="careImage"
-                  src="/assets/care-6.webp"
-                  alt="Implants illustration"
-                />
+                <TreatmentArt className="careImage" id={6}/>
                 Implants ↗
               </a>
               <a href="/treatments/crowns/">
-                <img
-                  className="careImage"
-                  src="/assets/care-7.webp"
-                  alt="Crowns illustration"
-                />
+                <TreatmentArt className="careImage" id={7}/>
                 Crowns ↗
               </a>
               <a href="/treatments/bridges/">
-                <img
-                  className="careImage"
-                  src="/assets/care-8.webp"
-                  alt="Bridges illustration"
-                />
+                <TreatmentArt className="careImage" id={8}/>
                 Bridges ↗
               </a>
               <a href="/treatments/root-canals/">
-                <img
-                  className="careImage"
-                  src="/assets/care-9.webp"
-                  alt="Root canals illustration"
-                />
+                <TreatmentArt className="careImage" id={9}/>
                 Root canals ↗
               </a>
             </div>
@@ -159,24 +120,16 @@ export default function Treatments() {
             hidden={id !== "" && id !== "3"}
             id="group-3"
           >
-            <div className="object" style={{ backgroundPosition: "0% 100%" }} />
+            <TreatmentArt className="object" id={10}/>
             <div>
               <small className="label">04</small>
               <h3>Orthodontics</h3>
               <a href="/treatments/braces/">
-                <img
-                  className="careImage"
-                  src="/assets/care-10.webp"
-                  alt="Braces illustration"
-                />
+                <TreatmentArt className="careImage" id={10}/>
                 Braces ↗
               </a>
               <a href="/treatments/clear-aligners/">
-                <img
-                  className="careImage"
-                  src="/assets/care-11.webp"
-                  alt="Clear aligners illustration"
-                />
+                <TreatmentArt className="careImage" id={11}/>
                 Clear aligners ↗
               </a>
             </div>
@@ -186,27 +139,16 @@ export default function Treatments() {
             hidden={id !== "" && id !== "4"}
             id="group-4"
           >
-            <div
-              className="object"
-              style={{ backgroundPosition: "50% 100%" }}
-            />
+            <TreatmentArt className="object" id={12}/>
             <div>
               <small className="label">05</small>
               <h3>Oral surgery</h3>
               <a href="/treatments/extractions/">
-                <img
-                  className="careImage"
-                  src="/assets/care-12.webp"
-                  alt="Extractions illustration"
-                />
+                <TreatmentArt className="careImage" id={12}/>
                 Extractions ↗
               </a>
               <a href="/treatments/wisdom-teeth/">
-                <img
-                  className="careImage"
-                  src="/assets/care-13.webp"
-                  alt="Wisdom teeth illustration"
-                />
+                <TreatmentArt className="careImage" id={13}/>
                 Wisdom teeth ↗
               </a>
             </div>
@@ -216,27 +158,16 @@ export default function Treatments() {
             hidden={id !== "" && id !== "5"}
             id="group-5"
           >
-            <div
-              className="object"
-              style={{ backgroundPosition: "100% 100%" }}
-            />
+            <TreatmentArt className="object" id={14}/>
             <div>
               <small className="label">06</small>
               <h3>Family dentistry</h3>
               <a href="/treatments/childrens-dentistry/">
-                <img
-                  className="careImage"
-                  src="/assets/care-14.webp"
-                  alt="Children’s dentistry illustration"
-                />
+                <TreatmentArt className="careImage" id={14}/>
                 Children’s dentistry ↗
               </a>
               <a href="/treatments/preventive-care/">
-                <img
-                  className="careImage"
-                  src="/assets/care-15.webp"
-                  alt="Preventive care illustration"
-                />
+                <TreatmentArt className="careImage" id={15}/>
                 Preventive care ↗
               </a>
             </div>
@@ -246,3 +177,5 @@ export default function Treatments() {
     </>
   );
 }
+
+

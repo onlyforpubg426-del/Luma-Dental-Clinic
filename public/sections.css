@@ -1,0 +1,592 @@
+/* Homepage section layouts and transitions. */
+
+/* Reuse the blue glass and ribbon motifs from the opening scene. */
+body {
+  --mist:#e9f6ff;
+  --lift:0 18px 55px -23px #164d963b;
+  --curve:clamp(22px,2.15vw,42px);
+}
+body:not(.inside) main :is(#about,.patients,.feedback,#planner,.visitPreview) {
+  isolation:isolate;
+  overflow:clip;
+}
+body:not(.inside) main :is(.patients,.feedback,#planner,.visitPreview),
+.directorWrap:not(.staged) #about {position:relative}
+.current {
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  overflow:hidden;
+  color:white;
+}
+body .patients.editorial {position:relative;isolation:isolate}
+.current.reverseFlow {scale:-1 1}
+.current svg {
+  position:absolute;
+  width:122%;
+  left:-11%;
+  height:74%;
+  bottom:-6%;
+  stroke:currentColor;
+  stroke-width:1;
+  mask-image:linear-gradient(transparent,#0009 22%,black 72%,transparent 99%);
+}
+.current i {
+  position:absolute;
+  width:clamp(38px,5.1vw,110px);
+  aspect-ratio:1;
+  border-radius:50%;
+  top:18%;
+  right:6%;
+  box-shadow:inset 0 0 12px #ffffffa8,0 8px 23px #077bd31c;
+  background:
+    radial-gradient(ellipse 19% 12% at 29% 21%, #fff 20%, transparent),
+    radial-gradient(ellipse 26% 14% at 60% 83%,#fff,transparent),
+    radial-gradient(circle at 48% 47%,transparent 30%,#429beb47 56%,#efffffcc 63%,white 66%,#2188f389 72%);
+}
+.current i:nth-of-type(2) {width:2vw;right:13%;top:14%}
+.current i:nth-of-type(3) {width:3.3vw;top:77%;right:48%}
+body:not(.inside) main :is(.label,.eyeline) {letter-spacing:.13em}
+body:not(.inside) main :is(.eyeline,.rise>.label):before {border-radius:6px}
+@media (prefers-reduced-motion:no-preference) {
+  /* Give the scroll timeline sole ownership of entrance transforms. */
+  body.sectionMotion main :is(.rise,[data-in]),
+  body.sectionMotion main .track .profileTile,
+  body.sectionMotion main .track .orbit {
+    transition:none;
+    opacity:1;
+    transform:none;
+  }
+  body.sectionMotion :is(.visitFields,.in details,.feedback .ratings button,#estimate .price) {animation:none}
+  body.sectionMotion main :is(.rise,[data-in],.track a,.ratings button,details,.visitFields,.portraitBadge):focus-within {
+    opacity:1!important;
+  }
+  .sectionMotion .iceIntro {opacity:var(--ambient,1)}
+  .sectionMotion .iceIntro:focus-within {opacity:1}
+  .sectionMotion :is(.shown,.in) :is(.eyeline,.label):before {
+    transform-origin:left;
+    animation:lineOpen .84s var(--ease) backwards;
+  }
+  @keyframes lineOpen {from{transform:scaleX(.08)}}
+}
+
+/* Finder and portrait */
+body .services {
+  background:linear-gradient(#f7fcff,#fff 15%,#fff 72%,#eff9ff);
+  padding-bottom:clamp(3rem,6vw,7rem);
+}
+.services .serviceTile {border-radius:var(--curve);border-color:#bddcff99}
+.services .serviceTile:after {left:1.6em;top:1.5em}
+.services .serviceTile svg {box-shadow:0 4px 14px #004e9520}
+.services>.moreLink {text-decoration:none;border-bottom:1px solid #b9d6f6;padding-bottom:.35em}
+.services .serviceDetails {border-radius:var(--curve);background:linear-gradient(120deg,#f4fbff,#d9edff);box-shadow:var(--lift)}
+.directorWrap {background:#eff9ff}
+.directorWrap.staged {height:146svh}
+.directorWrap.staged.flow:after {display:none}
+.directorWrap.staged.flow #about {position:relative}
+body main #about {
+  background:
+    radial-gradient(ellipse 48% 50% at 20% 49%,#7bcaff 0%,#a5ddff9c 62%,transparent),
+    radial-gradient(ellipse 43% 64% at 98% 48%,#bee6ffab,transparent),
+    linear-gradient(#eff9ff,#e1f2ff 56%,white);
+}
+#about .portrait:before,#about .portrait:after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  z-index:-1;
+  width:116%;
+  aspect-ratio:1;
+  inset:48% auto auto 50%;
+  translate:-50% -50%;
+  border-radius:50%;
+  border:1px solid #ffffffd6;
+}
+#about .portrait:after {width:130%;border-color:#ffffff85}
+#about .photo {border-radius:8%;box-shadow:var(--lift)}
+#about .sample {font-size:.78rem}
+#about .story .focusLine {display:flex;align-items:center;gap:.55em}
+#about .story .focusLine:before {
+  content:"";
+  width:.48em;
+  height:.48em;
+  border-radius:50%;
+  background:#1386fa;
+  box-shadow:0 0 0 5px #007bff17;
+}
+.portraitBadge {
+  position:absolute;
+  right:-5%;
+  bottom:17%;
+  display:flex;
+  align-items:center;
+  gap:.9em;
+  border-radius:1.15rem;
+  border:1px solid white;
+  background:linear-gradient(116deg,#fff,#ffffffc7);
+  backdrop-filter:blur(14px);
+  box-shadow:0 16px 32px #10428326;
+  padding:.85em 1.2em .85em .95em;
+  color:var(--quiet);
+  font-size:clamp(.82rem,1vw,1.18rem);
+}
+.portraitBadge strong {display:block;font-size:1.14em;color:var(--ink);font-weight:620}
+.portraitBadge img {width:3.55em;rotate:-12deg;transition:rotate .5s var(--ease)}
+.portraitBadge:hover img {rotate:10deg}
+.portraitBadge:hover strong {color:var(--accent)}
+#about .credentials {gap:1em}
+@media(max-width:980px) {
+  #about .current i:first-of-type {top:6%}
+  #about .current i:last-child {right:86%;top:26%}
+  .portraitBadge {right:3%;padding:.6em .86em;bottom:15%;font-size:.8rem}
+  .portraitBadge img {width:2.75em}
+  #about .story .focusLine {font-size:1.23rem}
+  #about .credentials {gap:.55em}
+  .directorWrap.flow #about .photo {aspect-ratio:auto}
+}
+
+/* Portrait rail and patient needs */
+body .specialists.editorial {
+  background:radial-gradient(ellipse 45% 58% at 74% 45%,#d9edff,transparent),linear-gradient(white 78%,#f3faff);
+}
+.teamPicker {display:flex;gap:clamp(4px,.5vw,10px);margin:1.8rem 0 1.2rem}
+.teamPicker button {
+  flex:0 1 clamp(44px,3.75vw,70px);
+  min-width:0;
+  min-height:44px;
+  position:relative;
+  border-radius:50%;
+}
+.teamPicker img {
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  object-position:center 27%;
+  border-radius:50%;
+  border:3px solid #fff;
+  box-shadow:0 0 0 1px #c7d8e8;
+  filter:saturate(.68);
+  transition:box-shadow .3s,filter .3s,transform .45s var(--ease);
+}
+.teamPicker :is(button[aria-pressed=true],button:hover) img {
+  box-shadow:0 0 0 2px #1387f8,0 7px 15px #2275b433;
+  filter:none;
+}
+body .specialists .railControls {margin-top:2rem}
+body .specialists .track {mask-image:none}
+body .specialists .photoFrame {
+  border-radius:48% 48% var(--curve) var(--curve);
+  isolation:isolate;
+}
+body .specialists .photoFrame span {
+  background:#ffffffdb;
+  backdrop-filter:blur(10px);
+  border:1px solid #fff;
+}
+body .specialists .profileTile .bio h3 {font-size:clamp(1.55rem,2.22vw,3.35rem);font-weight:540}
+.profileTile .bio h3 svg,.need .moreLink svg {
+  color:var(--accent);
+  padding:.25em;
+  box-sizing:content-box;
+  background:#e5f3ff;
+  border-radius:50%;
+  transition:background .3s,color .3s,transform .35s;
+}
+.profileTile:hover .bio h3 svg,.need:hover .moreLink svg {background:var(--accent);color:#fff}
+body .editorial .railControls button:enabled {
+  box-shadow:0 5px 16px #0048a015;
+  color:#075dc5;
+  border:1px solid #accff4;
+  background:#fff;
+}
+body .editorial .railControls button:enabled:hover {
+  background:var(--accent);color:white;border-color:transparent;
+}
+body main .patients.editorial {
+  background:
+    radial-gradient(ellipse 54% 68% at 86% 48%,#b8e2ff,transparent),
+    linear-gradient(#f3faff 0%,#dbefff 55%,#f7fcff 100%);
+}
+body .patients .need {
+  background:#ffffffd9;
+  border:1px solid #fff;
+  border-radius:var(--curve);
+  padding:clamp(.55rem,.87vw,1.1rem);
+  box-shadow:0 8px 18px -12px #144e9630;
+  transition:background .4s;
+}
+body .patients .need:hover {background:white}
+body .patients .need:after {display:none}
+body .patients .need .orbit {border-radius:calc(var(--curve) - 8px);aspect-ratio:1.52}
+body .patients .need h3 {
+  font-size:clamp(1.42rem,1.96vw,2.65rem);
+  font-weight:555;
+  padding-inline:.5rem;
+  gap:.5em;
+}
+.patients .need h3 span {color:var(--accent);letter-spacing:.02em}
+.patients .need p {padding-inline:.5rem}
+.patients .need .moreLink {padding:.9em .5rem .3em;color:var(--accent)}
+.patients .need .moreLink svg {width:1.15em}
+.patients .current i:first-of-type {top:12%;right:64%}
+.patients .current i:nth-of-type(2) {top:8%;right:73%}
+.patients .current i:last-child {right:61%;top:20%}
+.patients .current svg {height:96%}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .teamPicker button:hover img {transform:translateY(-5px)}
+  .specialists .profileTile:hover .photoFrame img,.patients .need:hover .orbit img {transform:scale(1.065)}
+}
+@media(max-width:980px) {
+  .teamPicker {margin:1.3rem 0;gap:8px}
+  .teamPicker button {flex-basis:46px}
+  body .specialists .railControls {margin-top:0}
+  body .specialists .profileTile .bio h3 {font-size:clamp(1.35rem,4.8vw,1.8rem)}
+}
+@media(max-width:650px) {
+  .patients .current i:first-of-type {right:90%}
+  .teamPicker {justify-content:space-between;max-width:21rem}
+  .services .serviceTile {border-radius:17px}
+}
+
+
+/* Clinic tour and map */
+body main #clinics {background:linear-gradient(#f7fcff,white 20%)}
+#clinics .tour {
+  --local:#c0eaff;
+  background:radial-gradient(ellipse 42% 40% at 27% 53%,var(--local),transparent);
+  transition:background-color .5s;
+}
+#clinics .tour:has(.tourNav button:nth-child(2)[aria-current=step]) {--local:#c7f5eb}
+#clinics .tour:has(.tourNav button:nth-child(3)[aria-current=step]) {--local:#d5dcff}
+#clinics .tourIndex {font-size:1rem;color:var(--quiet);letter-spacing:.025em}
+#clinics .tourTop a,.tourGuide {color:var(--accent)}
+#clinics .tourTrack article h3 {color:var(--branch)}
+.tour .tourImage {border-radius:var(--curve);border:1px solid #fff}
+.tour .tourImage>span {backdrop-filter:blur(12px);background:#ffffffc7}
+.tour .tourTrack .branchAction {background:var(--branch);box-shadow:0 6px 15px #13396415;transition:background .3s}
+.tour .tourTrack .branchAction:hover {background:var(--ink)}
+#clinics .tourNav button {font-weight:530;transition:color .24s}
+#clinics .tourNav button[aria-current=step] {font-weight:700}
+body main #directions {background:linear-gradient(white,#eff9ff 45%,#e8f5ff)}
+#directions .sampleMap {
+  box-shadow:0 0 0 7px #fff,var(--lift);
+  border-radius:var(--curve);
+  background:linear-gradient(25deg,#d7e8f9,#f0f9ff);
+}
+#directions .sampleMap button[aria-pressed=true] {background:var(--branch)}
+#directions .sampleMap button[aria-pressed=true]:after {background:var(--branch)}
+#directions .branchTabs button:not([aria-pressed=true]) {background:#fff}
+#directions .contactLinks,.visitLead .contactLinks {gap:.8rem}
+:is(#directions,.visitLead) .contactLinks button {
+  border:1px solid #aec9e5;
+  border-radius:3rem;
+  background:#ffffff82;
+  display:flex;
+  align-items:center;
+  gap:.5rem;
+  padding:.6em 1.25em;
+  text-decoration:none;
+  color:var(--ink);
+  transition:color .25s,background .3s;
+}
+:is(#directions,.visitLead) .contactLinks button:hover {background:var(--ink);color:white}
+@media(prefers-reduced-motion:no-preference) {
+  .mapSignal circle {transform-box:fill-box;transform-origin:center;animation:signal .75s var(--ease) backwards}
+  .mapSignal circle+circle {animation-delay:.08s}
+  @keyframes signal {from{transform:scale(.15);opacity:0}}
+}
+
+/* The gallery controls reflect the artwork in the treatment finder. */
+body main #smiles {background:linear-gradient(#e8f5ff,white 64%)}
+body .studio:has(.showcase) .casebar {
+  gap:.5rem;
+  margin-bottom:.32rem;
+  flex-wrap:wrap;
+}
+body .studio .casebar[aria-label] button {
+  background:#fff;
+  border:1px solid #bdd9f2;
+  color:var(--ink);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:48px;
+  gap:.45em;
+  padding:.36em .95em .36em .55em;
+  border-radius:2em;
+  transition:background-color .3s,border-color .25s;
+  font-size:clamp(.86rem,1.07vw,1.13rem);
+  font-weight:570;
+}
+body .studio .casebar button:after {display:none}
+body .studio .casebar button[aria-pressed=true] {
+  color:white;
+  background:#065bd1;
+  border-color:#065bd1;
+  box-shadow:0 6px 15px -6px #0852c753;
+}
+body .studio .casebar button:hover {border-color:var(--accent)}
+.casebar .glassArt {width:2.25em;border-radius:50%;mix-blend-mode:normal;background-color:white}
+body main .studio .showcase {background:transparent}
+body .showcase .compare {border-radius:var(--curve,22px);box-shadow:0 12px 32px -18px #20466e69}
+.showcase .divider span {background:#ffffffea;color:#075cce;border:1px solid #fff}
+.showcase .compare.dragging .divider span {color:#fff;background:#065bd1}
+.showcase .photoPair figcaption {background:#071e40c4;backdrop-filter:blur(8px)}
+.showcase .caseStory .label {color:#0759be}
+.showcase .caseStory a {color:var(--accent);border-color:#aacef8}
+.showcase .viewOptions .side {border-color:#a6c0da}
+@media(max-width:1240px) {
+  body .studio:has(.showcase) {display:block}
+  body .studio:has(.showcase) .casebar {margin-top:1.6rem}
+}
+@media(max-width:650px) {
+  body .studio .casebar[aria-label] button {font-size:clamp(.78rem,3.35vw,.96rem);gap:.3rem;justify-content:flex-start;padding-right:.3rem}
+  .casebar .glassArt {width:2em}
+}
+
+/* Night blue review wall with a curved opening and a light return to the planner. */
+body main .feedback {
+  --edge:clamp(26px,4.6vw,85px);
+  background:
+    radial-gradient(ellipse 58% 78% at 96% 51%,#0b6adb 0%,transparent 82%),
+    radial-gradient(ellipse 55% 67% at 12% 118%,#1066c8,transparent),
+    linear-gradient(128deg,#071d42,#073977);
+  padding-block:calc(var(--pageGap) + var(--edge) * .44);
+}
+.feedback:before,.feedback:after {
+  content:"";
+  width:110%;
+  height:var(--edge);
+  position:absolute;
+  left:-5%;
+  z-index:-1;
+}
+.feedback:before {top:-1px;border-radius:0 0 80% 20%/0 0 100% 45%;background:white}
+.feedback:after {bottom:-1px;border-radius:75% 25% 0 0/100% 65% 0 0;background:#eff8ff}
+.feedback .current {color:#8fdcff;opacity:.48}
+.feedback .current i:first-of-type {right:55%;top:14%}
+.feedback .current i:nth-of-type(2) {right:49%;top:11%}
+.feedback .current svg {height:112%;bottom:-1%}
+.feedback .ratings button {
+  border:1px solid #ffffff4a;
+  background:#ffffff12;
+  border-radius:1.4rem;
+}
+.feedback .ratings button[aria-current=true] {
+  background:linear-gradient(135deg,#ffffff30,#ffffff10);
+  border-color:#b7ecff;
+}
+.reviewWalls:not(.readAll) {mask-image:linear-gradient(90deg,transparent,#000 6% 94%,transparent)}
+.reviewSet figure {border-radius:var(--curve);background:linear-gradient(120deg,white,#f0f8ff)}
+.reviewSet figcaption b {background:linear-gradient(135deg,#178af3,#0755ca);color:white}
+.reviewSet figure>div>span:last-child {color:#325977;font-size:.88rem}
+.reviewSet .stars {color:#0865cc;letter-spacing:.1em}
+.reviewSet blockquote {font-weight:475}
+.feedback .reviewTools button {color:#fff}
+.feedback .reviewTools .motionButton {background:white;color:var(--ink)}
+@media(prefers-reduced-motion:reduce){
+  .feedback .reviewWalls {mask-image:none}
+}
+@media(max-width:760px) {
+  .feedback .current i:first-of-type {right:12%}
+  .feedback .ratings button {border-radius:1rem}
+  .reviewWalls:not(.readAll) {mask-image:none}
+}
+
+/* Treatment studio */
+body main #planner {
+  background:radial-gradient(ellipse 53% 52% at 98% 26%,#c4e8ff,transparent),
+    linear-gradient(#eff8ff,#e2f4ff 62%,white);
+}
+#planner .current {scale:1}
+#planner .current svg {bottom:20%}
+#planner .current i:first-of-type {right:12%;top:9%}
+#planner .current i:nth-of-type(2) {right:19%;top:8%}
+#planner .planner {border:1px solid white;box-shadow:0 18px 65px #09458812;border-radius:var(--curve,24px)}
+#planner .model {
+  background:
+    radial-gradient(ellipse 54% 41% at 48% 44%,white,#e0f5ff99 80%,transparent),
+    linear-gradient(123deg,#d0edff,#eef8ff);
+}
+#planner .planGoals button[data-goal][aria-pressed=true] {
+  background:linear-gradient(135deg,#0c71e4,#064ebf);
+  border-color:transparent;
+  box-shadow:0 7px 18px -9px #0659c881;
+}
+#planner .planGoals .glassArt {transition:transform .42s var(--ease)}
+#planner .result .price {
+  background:radial-gradient(ellipse 60% 129% at 100% 100%,#0966cb,transparent),linear-gradient(125deg,#09244f,#0a4089);
+}
+#planner .matches a {background:#e8f4ff;color:var(--ink)}
+#planner .result .pill {background:var(--blue)}
+#planner .result .pill:before {background:var(--ink)}
+#planner .extra input {accent-color:var(--accent)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  #planner .planGoals button:hover .glassArt {transform:scale(1.09) rotate(-5deg)}
+}
+@media(max-width:760px) {
+  #planner .current i:first-of-type {right:4%;top:3%}
+  #planner .current i:nth-of-type(2) {right:17%;top:4%}
+}
+
+
+/* First-visit guide and questions */
+body .benefit {
+  display:grid;
+  grid-template-columns:auto 1fr auto;
+  gap:clamp(1rem,2.6vw,4rem);
+  margin-top:0;
+  background:
+    radial-gradient(ellipse 18% 125% at 10% 46%,#fff,transparent),
+    linear-gradient(114deg,#c7e8ff,#e9f6ff 32%,#b9e2ff);
+  border-radius:var(--curve);
+  padding:clamp(1.45rem,2vw,3rem) 4vw;
+}
+.benefit .glassArt {width:clamp(7rem,12vw,15rem)}
+.benefit h3 {font-size:clamp(1.68rem,2.92vw,3.8rem);line-height:1.12}
+body .benefit h3 em {display:block}
+.benefit .eyeline {margin-bottom:.68em}
+body .benefit .pill {color:white;background:var(--ink)}
+body .benefit .pill:hover {background:var(--accent)}
+body .faq {
+  background:linear-gradient(white 65%,#f6fbff);
+  padding-block:var(--pageGap);
+}
+.faq h2 {margin-top:0}
+.faq .guide-row {margin-top:1.65rem}
+.faq .reader {width:clamp(66px,6.5vw,100px);box-shadow:0 0 0 4px white,0 6px 24px #245ca025}
+.faq .guide-row b {color:var(--accent);font-weight:600}
+body .faq details {
+  margin:0 0 .75rem;
+  border:1px solid #d4e5f7;
+  border-radius:1.3rem;
+  padding-inline:clamp(.9rem,1.55vw,1.65rem);
+  background:white;
+  transition:background .32s,border-color .32s,box-shadow .32s;
+}
+body .faq details:hover {border-color:#a0cfff}
+body .faq details[open] {
+  background:#edf7ff;
+  border-color:#b1d6fa;
+  box-shadow:0 12px 23px -18px #27598f33;
+}
+body .faq summary {padding-block:1.2em;min-height:4.2em;font-weight:550;font-size:clamp(1.04rem,1.48vw,1.6rem)}
+body .faq summary:before {color:#3373aa;width:2.45rem}
+body .faq summary:after {
+  top:50%;
+  translate:0 -50%;
+  right:0;
+  width:1.55em;
+  height:1.55em;
+  border-radius:50%;
+  display:grid;
+  place-items:center;
+  background:#edf6ff;
+  color:#095dc0;
+  font-size:1.07em;
+  font-weight:450;
+  transition:transform .4s var(--ease),background .3s;
+}
+body .faq details[open] summary:after {background:var(--accent);color:white}
+body .faq details>div {padding:0 1rem 1.6em 2.45rem}
+.faq details p {font-size:clamp(1rem,1.18vw,1.4rem)}
+body .faq details a {color:#045dc4;font-weight:580}
+@media(max-width:760px){
+  body .benefit {grid-template-columns:1fr auto;gap:.95rem;padding:1.5rem}
+  .benefit .glassArt {width:5rem;grid-area:1/2;align-self:center}
+  .benefit>div {grid-area:1/1}
+  .benefit h3 {font-size:clamp(1.25rem,5.3vw,1.7rem)}
+  .benefit .pill {grid-column:1/-1;justify-self:start;font-size:.87rem}
+  body .faq summary:before {width:1.85rem}
+  body .faq details>div {padding:0 .35rem 1.3rem 1.85rem}
+  body .faq details {border-radius:1rem}
+}
+@media(max-width:400px) {
+  .benefit .glassArt {width:4rem}
+  body .faq summary:before {display:none}
+  body .faq details>div {padding-left:0}
+}
+#articles {background:linear-gradient(#f6fbff,white);padding-block:clamp(2.2rem,4.4vw,7rem) var(--pageGap)}
+.guideArt {position:relative;isolation:isolate;border-radius:var(--curve);overflow:hidden;aspect-ratio:1.55;background:#dceeff}
+.guideArt svg {
+  position:absolute;
+  right:1rem;
+  bottom:1rem;
+  padding:.7rem;
+  width:2.85rem;
+  height:2.85rem;
+  color:var(--accent);
+  background:#fffffff0;
+  border-radius:50%;
+  transition:background .3s,color .3s,rotate .3s;
+}
+.readingList .guideArt img {height:100%;border-radius:0;display:block;transition:scale .56s var(--ease)}
+.readingList a:is(:hover,:focus-visible) .guideArt svg {background:var(--accent);color:white;rotate:45deg}
+.readingList a:is(:hover,:focus-visible) .guideArt img {transform:none}
+.readingList a:nth-child(2) img {object-position:center 35%}
+.readingList a {gap:1.4rem}
+.readingList a>div+div {padding:0 .35rem}
+.readingList h3 {line-height:1.16;margin-top:.3em}
+.readingList a>div>span {font-size:.76rem;text-transform:uppercase;letter-spacing:.12em;font-weight:680}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .readingList a:hover .guideArt img {scale:1.07}
+}
+
+/* Appointments and closing view */
+body main #appointments {
+  padding-block:calc(var(--pageGap) * 1.22);
+  background:
+    radial-gradient(ellipse 47% 73% at 81% 56%,#83caff,#a3deff66 60%,transparent),
+    linear-gradient(white,#d3ebff 68%,#eff9ff);
+}
+#appointments .current i:first-of-type {right:43%;top:13%}
+#appointments .current i:nth-of-type(2) {right:36%;top:24%}
+#appointments .current i:last-child {right:16%;top:84%}
+#appointments .visitFields {
+  background:linear-gradient(135deg,#fffffff2,#f6fbffdc);
+  border:1px solid white;
+  border-radius:var(--curve);
+  box-shadow:0 22px 64px -18px #0759b338;
+}
+#appointments .branchTabs {
+  background:#e5f2ff;
+  border-radius:2rem;
+  padding:.3rem;
+}
+#appointments .branchTabs button[aria-pressed=false] {background:none}
+#appointments .slotGrid button {background:white;border-color:#c8dff2;transition:background .25s,color .25s,box-shadow .25s}
+#appointments .slotGrid button:hover {box-shadow:0 6px 18px #084e9c24;border-color:#0975e8}
+#appointments .slotGrid button[aria-pressed=true] {background:var(--ink);color:white}
+#appointments .visitFields .moreLink {color:var(--accent);text-decoration:none;display:flex;align-items:center}
+#appointments .visitFields .pill {margin-top:.45rem}
+#appointments .visitLead h2 {font-size:clamp(3rem,6.45vw,8.4rem);max-width:6em}
+#appointments .visitLead h2 em {display:block}
+#appointments .visitLead p {max-width:37ch}
+body:not(.inside) .studioFooter {
+  background:linear-gradient(#eff9ff,white 35%,#f3faff);
+}
+.gumline {overflow:clip}
+.gumline svg {width:116%;margin-left:-8%}
+.gumline img {max-height:90%;filter:drop-shadow(0 10px 14px #0f689e38)}
+.studioFooter .wordmark svg {stroke:#74bff3}
+@media(max-width:980px) {
+  #appointments .visitLead h2 {max-width:none;font-size:clamp(2.5rem,9.6vw,4.2rem)}
+  #appointments .visitLead h2 em {display:inline}
+  #appointments .visitLead p {max-width:48ch}
+  #appointments .current i:first-of-type {right:87%;top:5%}
+  #appointments .current i:nth-of-type(2) {right:80%;top:7%}
+}
+@media(max-width:375px) {
+  #appointments .branchTabs {padding:.15rem;gap:0}
+  #appointments .branchTabs button {font-size:.8rem}
+  #appointments .visitFields {padding:.92rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .gumline svg {animation:closingWave 11s ease-in-out infinite alternate}
+  @keyframes closingWave {from{transform:translateX(-4%)}to{transform:translateX(4%)}}
+  .floatVisit,.backTop {transition:scale .32s var(--ease);animation:blueRise .32s var(--ease) backwards}
+  .floatVisit:hover,.backTop:hover {scale:1.08}
+}
+

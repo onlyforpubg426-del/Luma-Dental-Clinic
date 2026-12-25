@@ -4,132 +4,11 @@ import Journey from "../features/Journey";
 import { Specialists, Patients } from "../components/Shared";
 import TreatmentPlanner from "../features/TreatmentPlanner";
 import Gallery from "../features/Gallery";
-import { lifecycle } from "../features/lifecycle";
-import { heroEffects } from "../features/hero";
-import { mountEffects } from "../features/effects";
-export function Hero() {
-  useEffect(() => {
-    const scope = lifecycle();
-    heroEffects(scope);
-    performance.mark("hero-ready");
-    return scope.dispose;
-  }, []);
-  return (
-    <>
-      <section className="hero" id="home" aria-labelledby="headline">
-        <div className="scene">
-          <video
-            aria-hidden="true"
-            muted
-            loop
-            playsInline
-            preload="none"
-            poster="/assets/detail.jpg"
-            src="/assets/detail.mp4"
-          />
-          <div className="spot enamel">
-            <button
-              aria-label="Explore cosmetic dentistry"
-              aria-expanded="false"
-              aria-controls="enamel-info"
-            />
-            <a id="enamel-info" href="#care-1">
-              <strong>Cosmetic dentistry</strong>
-              <span>Explore whitening and bonding</span>
-            </a>
-          </div>
-          <div className="spot root">
-            <button
-              aria-label="Explore restorative dentistry"
-              aria-expanded="false"
-              aria-controls="root-info"
-            />
-            <a id="root-info" href="#care-2">
-              <strong>Restorative dentistry</strong>
-              <span>Explore fillings and crowns</span>
-            </a>
-          </div>
-        </div>
-        <div className="copy">
-          <div className="heroLabel">
-            <svg aria-hidden="true">
-              <use href="#star" />
-            </svg>{" "}
-            Family &amp; cosmetic dentistry
-          </div>
-          <h1 id="headline">
-            <span>
-              <span>Little details.</span>
-            </span>{" "}
-            <span>
-              <em>Big smiles.</em>
-            </span>
-          </h1>
-          <svg className="smile-line" aria-hidden="true" viewBox="0 0 215 31">
-            <path d="M2 4 Q101 51 212 2" pathLength="1" />
-          </svg>
-          <p>Gentle dentistry, from everyday checkups to your dream smile.</p>
-          <div className="heroLinks">
-            <a className="pill primary" href="#treatments">
-              Explore treatments{" "}
-              <svg aria-hidden="true">
-                <use href="#down" />
-              </svg>
-            </a>
-            <a href="/costs/">View costs ↗</a>
-          </div>
-        </div>
-        <svg
-          width="0"
-          height="0"
-          style={{ position: "absolute" }}
-          aria-hidden="true"
-        >
-          <defs>
-            <g id="booking-lettering">
-              <text>
-                <textPath href="#booking-orbit" textLength="388">
-                  BOOK AN APPOINTMENT • BOOK AN APPOINTMENT •{" "}
-                </textPath>
-              </text>
-            </g>
-          </defs>
-        </svg>
-        <button className="book" data-book="" aria-label="Book an appointment">
-          <svg className="ring" viewBox="0 0 160 160" aria-hidden="true">
-            <defs>
-              <path
-                id="booking-orbit"
-                d="M80 80m-62 0a62 62 0 1 1 124 0a62 62 0 1 1 -124 0"
-              />
-            </defs>
-            <use href="#booking-lettering" />
-          </svg>
-          <svg className="date-icon" aria-hidden="true">
-            <use href="#calendar" />
-          </svg>
-        </button>
-        <a href="#treatments" className="scroll">
-          <svg aria-hidden="true">
-            <use href="#down" />
-          </svg>
-          Scroll to explore
-        </a>
-        <button className="player stopped" aria-label="Play background video">
-          <svg className="progress" viewBox="0 0 48 48">
-            <circle cx="24" cy="24" r="22" pathLength="100" />
-          </svg>
-          <svg viewBox="0 0 24 24" className="pause">
-            <path d="M8.5 6v12m7-12v12" />
-          </svg>
-          <svg viewBox="0 0 24 24" className="play">
-            <path d="M7 4.5v15l12-7.5Z" />
-          </svg>
-        </button>
-      </section>
-    </>
-  );
-}
+import Hero from "../features/Molar";
+import {Reviews, Articles, Guides} from "../features/Insights";
+import {Visits} from "../features/Clinics";
+import {mountEffects} from "../features/effects";
+import Current from "../components/Current";
 export function Director() {
   return (
     <>
@@ -147,6 +26,10 @@ export function Director() {
               loading="lazy"
             />
           </div>
+          <a className="portraitBadge" href="/treatments/?group=2">
+            <img src="/assets/ice-molar.png" alt="" loading="lazy" />
+            <span>Explore<strong>Restorative care ↗</strong></span>
+          </a>
           <div className="sample">Fictional profile and sample credentials</div>
         </div>
         <div className="story">
@@ -189,37 +72,8 @@ export function Director() {
             </a>
           </div>
         </div>
+        <Current />
       </section>
-    </>
-  );
-}
-export function Ribbon() {
-  return (
-    <>
-      <div className="ribbon">
-        <button aria-label="Pause moving text" className="tickerControl">
-          Ⅱ
-        </button>
-        <div>
-          {[0, 1, 2, 3].map((n) => (
-            <span className="ribbonRun" key={n} aria-hidden={n > 0}>
-              {[
-                ["/visit/first-visit/", "First visit"],
-                ["/team/", "Meet the team"],
-                ["/smile-gallery/", "Smile gallery"],
-                ["/costs/", "Treatment costs"],
-              ].map(([href, label]) => (
-                <a href={href} key={href} tabIndex={n ? -1 : 0}>
-                  {label}
-                  <svg aria-hidden="true">
-                    <use href="#star" />
-                  </svg>
-                </a>
-              ))}
-            </span>
-          ))}
-        </div>
-      </div>
     </>
   );
 }
@@ -227,6 +81,7 @@ export function PlannerSection({ planner, returnToFinder }) {
   return (
     <>
       <section className="studio" id="planner" tabIndex="-1">
+        <Current flip />
         <div className="rise">
           <small className="label">Interactive planner</small>
           <h2>
@@ -260,150 +115,9 @@ export function GallerySection() {
     </>
   );
 }
-export function Voices() {
-  const [all, expand] = useState(false);
-  return (
-    <>
-      <section
-        className={"editorial voices" + (all ? " allVoices" : "")}
-        id="patient-voices"
-        data-carousel=""
-        aria-label="Illustrative reviews"
-      >
-        <div className="voiceIntro rise">
-          <h2>
-            Patient <em>voices.</em>
-          </h2>
-          <p>Sample reviews. All names and stories are fictional.</p>
-          <button
-            className="moreLink"
-            aria-expanded={all}
-            aria-controls="reviews"
-            onClick={() => expand(!all)}
-          >
-            {all ? "Back to carousel −" : "View all stories +"}
-          </button>
-        </div>
-        <div
-          id="reviews"
-          className="track rise"
-          tabIndex="0"
-          aria-label="Read sample reviews"
-        >
-          <figure className="quote">
-            <blockquote>
-              “I hadn’t seen a dentist in years. The first thing Zoya asked was
-              what had kept me away. That made it much easier to talk.”
-            </blockquote>
-            <figcaption>
-              <b>Sana K.</b>   /   Checkup
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “We agreed I’d raise my hand if I needed a break. When I did, we
-              stopped straight away.”
-            </blockquote>
-            <figcaption>
-              <b>Bilal A.</b>   /   First visit
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “My son got to count my teeth with the little mirror before he let
-              anyone count his. He still talks about it.”
-            </blockquote>
-            <figcaption>
-              <b>Mariam S.</b>   /   Children’s care
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “I wanted to know how trays would work on a long shift. We planned
-              around my actual lunch breaks.”
-            </blockquote>
-            <figcaption>
-              <b>Amna T.</b>   /   Clear aligners
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “I brought an old photo to show what I liked about my smile. We
-              spent most of the visit talking about what I wanted to keep.”
-            </blockquote>
-            <figcaption>
-              <b>Ali H.</b>   /   Veneers
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “The written estimate separated the cost of the crown from the
-              work underneath. I could go home and read it properly.”
-            </blockquote>
-            <figcaption>
-              <b>Farah R.</b>   /   Crown
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “I always tense up during a clean. Knowing which side was next and
-              how long it would take helped me relax.”
-            </blockquote>
-            <figcaption>
-              <b>Noor Z.</b>   /   Cleaning
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “I had a page of questions about braces and playing sports. Sara
-              drew a little sketch to explain how the guard fits.”
-            </blockquote>
-            <figcaption>
-              <b>Hamza D.</b>   /   Braces
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “Seeing the visits marked out on paper helped me work out when I
-              could travel for work.”
-            </blockquote>
-            <figcaption>
-              <b>Taha M.</b>   /   Implant consultation
-            </figcaption>
-          </figure>
-          <figure className="quote">
-            <blockquote>
-              “My daughter was shy about asking questions. Her dentist gave her
-              a minute and let her do the talking.”
-            </blockquote>
-            <figcaption>
-              <b>Nadia B.</b>   /   Family care
-            </figcaption>
-          </figure>
-        </div>
-        <div className="railControls">
-          <button
-            type="button"
-            data-move="-1"
-            aria-label="Previous review"
-            disabled
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M3 12h17m-7-7 7 7-7 7" />
-            </svg>
-          </button>
-          <output aria-live="polite">01 / 10</output>
-          <button type="button" data-move="1" aria-label="Next review">
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M3 12h17m-7-7 7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      </section>
-    </>
-  );
-}
+const stories=[["Sana K.","Checkup","“I hadn’t seen a dentist in years. The first thing Zoya asked was what had kept me away. That made it much easier to talk.”"],["Bilal A.","First visit","“We agreed I’d raise my hand if I needed a break. When I did, we stopped straight away.”"],["Mariam S.","Children’s care","“My son got to count my teeth with the little mirror before he let anyone count his. He still talks about it.”"],["Amna T.","Clear aligners","“I wanted to know how trays would work on a long shift. We planned around my actual lunch breaks.”"],["Ali H.","Veneers","“I brought an old photo to show what I liked about my smile. We spent most of the visit talking about what I wanted to keep.”"],["Farah R.","Crown","“The written estimate separated the cost of the crown from the work underneath. I could go home and read it properly.”"],["Noor Z.","Cleaning","“I always tense up during a clean. Knowing which side was next and how long it would take helped me relax.”"],["Hamza D.","Braces","“I had a page of questions about braces and playing sports. Sara drew a little sketch to explain how the guard fits.”"],["Taha M.","Implant consultation","“Seeing the visits marked out on paper helped me work out when I could travel for work.”"],["Nadia B.","Family care","“My daughter was shy about asking questions. Her dentist gave her a minute and let her do the talking.”"]];
 export function FaqSection() {
+ const [active,setActive]=useState(0);
   return (
     <>
       <section id="faq" className="faq pad" aria-labelledby="faq-title">
@@ -412,6 +126,7 @@ export function FaqSection() {
           <h2 id="faq-title">
             Before <em>your visit.</em>
           </h2>
+          <div className="questionProgress"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22"/><circle cx="25" cy="25" r="22" pathLength="100" strokeDasharray="100" strokeDashoffset={75-active*25}/></svg> Question {active+1} of 4</div>
           <a className="guide-row" href="/visit/first-visit/">
             <span className="reader" aria-hidden="true">
               <img loading="lazy" src="/assets/editorial.webp" alt="" />
@@ -421,8 +136,8 @@ export function FaqSection() {
             </span>
           </a>
         </div>
-        <div data-in="">
-          <details>
+        <div data-in="" onToggleCapture={e=>{if(e.target.open)setActive([...e.currentTarget.children].indexOf(e.target))}}>
+          <details open name="faq-home">
             <summary>What should I bring to my first visit?</summary>
             <div>
               <p>
@@ -433,7 +148,7 @@ export function FaqSection() {
               </p>
             </div>
           </details>
-          <details>
+          <details name="faq-home">
             <summary>What if I feel nervous about the dentist?</summary>
             <div>
               <p>
@@ -443,7 +158,7 @@ export function FaqSection() {
               </p>
             </div>
           </details>
-          <details>
+          <details name="faq-home">
             <summary>How much will my treatment cost?</summary>
             <div>
               <p>
@@ -453,7 +168,7 @@ export function FaqSection() {
               </p>
             </div>
           </details>
-          <details>
+          <details name="faq-home">
             <summary>Which appointment should I choose?</summary>
             <div>
               <p>
@@ -464,34 +179,6 @@ export function FaqSection() {
               </p>
             </div>
           </details>
-        </div>
-      </section>
-    </>
-  );
-}
-export function Closing() {
-  return (
-    <>
-      <section className="end pad" aria-labelledby="cta">
-        <img
-          src="/assets/friends.webp"
-          alt=""
-          width="1942"
-          height="809"
-          loading="lazy"
-        />
-        <div data-in="">
-          <h2 id="cta">
-            Let’s see
-            <br />
-            <em>that smile.</em>
-          </h2>
-          <button className="pill primary" data-book="">
-            Book an appointment{" "}
-            <svg aria-hidden="true">
-              <use href="#up-right" />
-            </svg>
-          </button>
         </div>
       </section>
     </>
@@ -520,7 +207,7 @@ function HomeSections() {
   }
   return (
     <>
-      <Ribbon />
+
       <Finder
         onPlan={(id, button) => {
           source.current = button;
@@ -534,10 +221,11 @@ function HomeSections() {
       <Patients />
       <Journey />
       <GallerySection />
-      <Voices />
+      <Reviews stories={stories}/>
       <PlannerSection planner={planner} returnToFinder={returnToFinder} />
-      <FaqSection />
-      <Closing />
+      <Guides/><FaqSection />
+      <Articles/><Visits/>
     </>
   );
 }
+

@@ -57,9 +57,9 @@ for (const path of Object.keys(routes)) {
   assert.equal(social["og:url"], origin + path);
   assert.equal(social["og:title"], routes[path].title);
   assert.equal(social["og:description"], routes[path].description);
-  assert.equal(social["og:image"], origin + "/assets/detail.jpg");
+  assert.equal(social["og:image"], origin + "/assets/ice-molar.png");
   assert.equal(social["twitter:image"], social["og:image"]);
-  assert(fs.existsSync("dist/assets/detail.jpg"));
+  assert(fs.existsSync("dist/assets/ice-molar.png"));
   assert(html.includes("<title>" + routes[path].title + "</title>"), path);
   assert(
     after.meta.some(

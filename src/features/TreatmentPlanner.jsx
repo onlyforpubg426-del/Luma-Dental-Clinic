@@ -1,3 +1,5 @@
+import TreatmentArt from "../components/TreatmentArt";
+import {BranchTabs,Contacts,useClinic} from "./Clinics";
 import { useState, useEffect, useImperativeHandle, useRef } from "react";
 import { care, profiles } from "../data/catalog";
 import { demo } from "../data/estimates";
@@ -46,6 +48,7 @@ const label = (n) =>
   " " +
   toothName(n);
 export default function TreatmentPlanner({ ref }) {
+  const {clinic,setService}=useClinic();
   const [id, method] = useState(6),
     [extra, consult] = useState(false),
     [selected, set] = useState(new Set([11])),
@@ -75,6 +78,7 @@ export default function TreatmentPlanner({ ref }) {
   }
   function change(i) {
     method(i);
+    setService(i);
     if (location.pathname === "/costs/") {
       const url = new URL(location.href);
       url.searchParams.set("service", i);
@@ -92,8 +96,8 @@ export default function TreatmentPlanner({ ref }) {
   }));
   useEffect(() => {
     const service = new URLSearchParams(location.search).get("service");
-    if (service && care[service]?.slug) method(Number(service));
-  }, []);
+    if (service && care[service]?.slug) {method(Number(service));setService(Number(service))}
+  }, [setService]);
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
@@ -164,11 +168,7 @@ export default function TreatmentPlanner({ ref }) {
                 if (i !== s.g) change(care.findIndex((a) => a.g === i));
               }}
             >
-              <img
-                src={"/assets/care-" + art[i] + ".webp"}
-                alt=""
-                loading="lazy"
-              />
+              <TreatmentArt id={art[i]} />
               <span>{g}</span>
             </button>
           ))}
@@ -192,6 +192,8 @@ export default function TreatmentPlanner({ ref }) {
           <div className="unitCost">
             {rate} <span>per {s.unit.toLowerCase()}</span>
           </div>
+          <div className="branchLabel">Sample clinic</div>
+          <BranchTabs label="Planner branch"/>
           <a href="#estimate" className="jumpEstimate">
             View estimate ↓
           </a>
@@ -323,10 +325,8 @@ export default function TreatmentPlanner({ ref }) {
         </label>
         <div className="est">
           <div>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <path d="M4 20v-4m7 4V10m7 10V4" strokeWidth="2.4" />
-            </svg>
-            Complexity<strong>{level}</strong>
+            <svg aria-hidden="true" className="estimateRing" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray="100" strokeDashoffset={{Low:75,Moderate:42,High:12}[level]}/></svg>
+            Sample complexity<strong>{level}</strong>
           </div>
           <div>
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -362,6 +362,7 @@ export default function TreatmentPlanner({ ref }) {
         <button className="pill primary" data-book={id}>
           Plan a visit ↗
         </button>
+        <Contacts quote={"I would like a written quote for "+s.name.toLowerCase()+" at Luma "+clinic.name+". My sample plan covers "+basis+"."}/>
         <small>
           Fictional dentists and sample figures. This is not a clinical
           assessment.
@@ -370,3 +371,4 @@ export default function TreatmentPlanner({ ref }) {
     </div>
   );
 }
+

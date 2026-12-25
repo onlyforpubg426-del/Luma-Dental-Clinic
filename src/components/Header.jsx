@@ -12,6 +12,7 @@ export default function Header({ home, menu, setMenu }) {
   const [catalog, show] = useState(false),
     [scroll, setScroll] = useState(false);
   const navRef = useRef(),
+    search = useRef(),
     trigger = useRef(),
     toggle = useRef();
   function highlight(item) {
@@ -37,7 +38,7 @@ export default function Header({ home, menu, setMenu }) {
       opt = { signal: events.signal };
     const nav = navRef.current;
     for (const a of nav.querySelectorAll(":scope > a"))
-      if (location.pathname.startsWith(a.pathname))
+      if (!a.hash && location.pathname.startsWith(a.pathname))
         a.setAttribute(
           "aria-current",
           a.pathname === location.pathname ? "page" : "true",
@@ -66,6 +67,14 @@ export default function Header({ home, menu, setMenu }) {
     document.addEventListener(
       "keydown",
       (e) => {
+        if (
+          (e.ctrlKey || e.metaKey) &&
+          e.key.toLowerCase() === "k" &&
+          !document.querySelector("dialog[open]")
+        ) {
+          e.preventDefault();
+          search.current.click();
+        }
         if (e.key !== "Escape") return;
         if (trigger.current.getAttribute("aria-expanded") === "true") {
           show(false);
@@ -93,86 +102,117 @@ export default function Header({ home, menu, setMenu }) {
       }
   }, [catalog, menu]);
   return (
-    <header
-      className={
-        (!home || scroll ? "scrolled" : "") + (menu ? " expanded" : "")
-      }
-      onBlur={(e) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
-          show(false);
-      }}
-    >
-      <a
-        className="brand"
-        href={home ? "#home" : "/"}
-        aria-label="Luma Dental home"
-      >
-        <img src="/assets/luma.svg" alt="" />
-        Luma Dental
-      </a>
-      <nav
-        ref={navRef}
-        id="navigation"
-        aria-label="Main"
-        onPointerOver={(e) => highlight(e.target.closest("a, button"))}
-        onFocus={(e) => highlight(e.target)}
-        onPointerLeave={() => highlight(document.activeElement)}
-        onBlur={(e) => highlight(e.relatedTarget)}
-      >
-        <a href="/treatments/">Treatments</a>
-        <button
-          ref={trigger}
-          className="catalogToggle"
-          aria-controls="catalog"
-          aria-label="Browse treatment groups"
-          aria-expanded={catalog}
-          onClick={() => show(!catalog)}
-        >
-          <svg viewBox="0 0 20 20" aria-hidden="true">
-            <path d="m5 8 5 5 5-5" />
-          </svg>
-        </button>
-        <div className="catalog" id="catalog" hidden={!catalog}>
-          {groups.map((g, i) => (
-            <details key={g}>
-              <summary>{g}</summary>
-              {care
-                .filter((s) => s.g === i)
-                .map((s) => (
-                  <a key={s.slug} href={"/treatments/" + s.slug + "/"}>
-                    {s.name}
-                  </a>
-                ))}
-            </details>
-          ))}
-          <a href="/treatments/">All treatments ↗</a>
-        </div>
-        {links.slice(1).map(([slug, label]) => (
-          <a href={"/" + slug + "/"} key={slug}>
-            {label}
-          </a>
-        ))}
-      </nav>
-      <button className="pill glass" data-book="">
-        Plan a visit{" "}
-        <svg aria-hidden="true">
-          <use href="#up-right" />
-        </svg>
-      </button>
-      <button
-        ref={toggle}
-        className="menu"
-        aria-label={menu ? "Close menu" : "Open menu"}
-        aria-expanded={menu}
-        aria-controls="navigation"
-        onClick={() => {
-          setMenu(!menu);
-          show(false);
+    <>
+      {home && <div id="home" />}
+      <header
+        className={
+          (!home || scroll ? "scrolled" : "") + (menu ? " expanded" : "")
+        }
+        onBlur={(e) => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget))
+            show(false);
         }}
       >
-        <span />
-        <span />
-      </button>
-    </header>
+        <a
+          className="brand"
+          href={home ? "#home" : "/"}
+          aria-label="Luma Dental home"
+        >
+          <img src="/assets/luma.svg" alt="" />
+          Luma Dental
+        </a>
+        <nav
+          ref={navRef}
+          id="navigation"
+          aria-label="Main"
+          onPointerOver={(e) => highlight(e.target.closest("a, button"))}
+          onFocus={(e) => highlight(e.target)}
+          onPointerLeave={() => highlight(document.activeElement)}
+          onBlur={(e) => highlight(e.relatedTarget)}
+        >
+          <a href="/treatments/">Treatments</a>
+          <button
+            ref={trigger}
+            className="catalogToggle"
+            aria-controls="catalog"
+            aria-label="Browse treatment groups"
+            aria-expanded={catalog}
+            onClick={() => show(!catalog)}
+          >
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <path d="m5 8 5 5 5-5" />
+            </svg>
+          </button>
+          <div className="catalog" id="catalog" hidden={!catalog}>
+            {groups.map((g, i) => (
+              <details key={g}>
+                <summary>{g}</summary>
+                {care
+                  .filter((s) => s.g === i)
+                  .map((s) => (
+                    <a key={s.slug} href={"/treatments/" + s.slug + "/"}>
+                      {s.name}
+                    </a>
+                  ))}
+              </details>
+            ))}
+            <a href="/treatments/">All treatments ↗</a>
+          </div>
+          <a href="/#clinics">Clinics</a>
+          {links.slice(1).map(([slug, label]) => (
+            <a
+              className={slug === "visit" ? "extraLink" : undefined}
+              href={"/" + slug + "/"}
+              key={slug}
+            >
+              {label}
+            </a>
+          ))}
+          <a className="extraLink" href="/#articles">
+            Guides
+          </a>
+        </nav>
+        <div className="navTools">
+          <button
+            ref={search}
+            className="openExplorer"
+            data-explore=""
+            aria-label="Search and compare treatments"
+            title="Search and compare treatments (Ctrl K)"
+            aria-keyshortcuts="Control+k Meta+k"
+            aria-haspopup="dialog"
+          >
+            <svg aria-hidden="true" viewBox="0 0 24 24">
+              <circle cx="10.5" cy="10.5" r="7.5" />
+              <path d="m16 16 5 5" />
+            </svg>
+          </button>
+          <button
+            className="pill glass"
+            data-book=""
+            title="Pick a clinic and preview times"
+          >
+            Book a visit{" "}
+            <svg aria-hidden="true">
+              <use href="#up-right" />
+            </svg>
+          </button>
+          <button
+            ref={toggle}
+            className="menu"
+            aria-label={menu ? "Close menu" : "Open menu"}
+            aria-expanded={menu}
+            aria-controls="navigation"
+            onClick={() => {
+              setMenu(!menu);
+              show(false);
+            }}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
+      </header>
+    </>
   );
 }

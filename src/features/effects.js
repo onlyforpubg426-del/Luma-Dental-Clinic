@@ -36,6 +36,10 @@ export function mountEffects(home) {
       up.classList.toggle("overPlanner", entry.isIntersecting);
     }).observe(planner);
   }
+  const visits = $(".visitPreview");
+  if (visits) observe(IntersectionObserver, ([entry]) => {
+    up.classList.toggle("overVisits",entry.isIntersecting);
+  }).observe(visits);
   let range;
   function measure() {
     range = document.documentElement.scrollHeight - innerHeight;
@@ -71,25 +75,11 @@ export function mountEffects(home) {
     x.classList.add("rise");
     observer.observe(x);
   });
-  const ticker = $(".tickerControl");
-  if (ticker) {
-    observe(IntersectionObserver, ([entry]) => {
-      ticker.parentElement.classList.toggle("offscreen", !entry.isIntersecting);
-    }).observe(ticker.parentElement);
-    listen(ticker, "click", () => {
-      const paused = ticker.parentElement.classList.toggle("paused");
-      ticker.setAttribute(
-        "aria-label",
-        paused ? "Play moving text" : "Pause moving text",
-      );
-      ticker.textContent = paused ? "▶" : "Ⅱ";
-    });
-  }
-
   /* Native scrolling, with the buttons and range indicator following touch or keys. */
   all("[data-carousel]").forEach((section) => {
     const track = section.querySelector(".track");
     const buttons = [...section.querySelectorAll("[data-move]")];
+    const portraits = [...section.querySelectorAll("[data-show-dentist]")];
     const out = section.querySelector("output");
     const num = (i) => String(i).padStart(2, "0");
     const n = track.children.length;
@@ -109,19 +99,33 @@ export function mountEffects(home) {
       const s =
         (low === high ? num(low) : num(low) + "–" + num(high)) + " / " + num(n);
       if (s !== out.textContent) out.textContent = s;
+      portraits.forEach((portrait, i) => {
+        const visible = String(i >= first && i < high);
+        if (portrait.getAttribute("aria-pressed") !== visible)
+          portrait.setAttribute("aria-pressed", visible);
+      });
       const atStart = track.scrollLeft < 2;
       if (buttons[0].disabled !== atStart) buttons[0].disabled = atStart;
       if (buttons[1].disabled !== atEnd) buttons[1].disabled = atEnd;
     }
     function move(direction) {
+      const grouped=section.classList.contains("patients") && track.clientWidth > stride()*2.5;
       track.scrollBy({
-        left: stride() * direction,
+        left: stride() * direction*(grouped?3:1),
         behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
           ? "instant"
           : "smooth",
       });
     }
     buttons.forEach((b) => listen(b, "click", () => move(+b.dataset.move)));
+    portraits.forEach((portrait, i) =>
+      listen(portrait, "click", () => {
+        track.scrollTo({
+          left: stride() * i,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+        });
+      }),
+    );
     listen(track, "keydown", (e) => {
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
@@ -211,3 +215,4 @@ export function mountEffects(home) {
   document.documentElement.dataset.hydrated = "true";
   return scope.dispose;
 }
+

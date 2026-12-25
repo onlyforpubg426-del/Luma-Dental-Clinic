@@ -44,7 +44,7 @@ try {
   await page.goto(origin);
   await page.waitForSelector(".journey.staged", { state: "attached" });
   await shot("hero");
-  await shot("finder", ".finder");
+  await shot("finder", ".services");
   await shot("about", ".directorWrap", 0.72);
   await shot("team", "#specialists");
   await shot("needs", ".patients");
@@ -63,10 +63,10 @@ try {
   );
   await page.locator(".tourTop a").click();
   await page.waitForTimeout(1400);
-  await shot("gallery");
+  await shot("gallery","#smiles");
   await shot("reviews", "#patient-voices");
-  await page.locator(".voiceIntro button").click();
-  assert.equal(await page.locator(".allVoices .quote").count(), 10);
+  await page.locator(".reviewTools [aria-controls]").click();
+  assert.equal(await page.locator(".readAll figure:visible").count(), 10);
   await shot("planner", "#planner");
   await shot("foot", "footer", 1);
   for (const [width, height] of [
@@ -81,25 +81,25 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
   await shot("mobile", "#home");
-  await shot("list", ".finder");
+  await shot("list", ".services");
   await shot("mobileTour", ".journey");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.waitForSelector(".staged", {state: "detached"});
   assert.equal(await page.locator(".staged").count(), 0);
-  await page.locator("#choose-1").click();
-  await page
-    .getByRole("button", { name: "Estimate cost for Whitening" })
-    .click();
+  await page.locator("#tab-care-1").click();
+  await page.locator("#care-1 .serviceTile").filter({hasText:"Whitening"}).click();
+  await page.getByRole("button", { name: "Estimate cost", exact: true }).click();
   assert.equal(await page.inputValue("#method"), "3");
   await page.locator(".returnToFinder").click();
   assert.equal(
     await page.evaluate(() =>
-      document.activeElement.getAttribute("aria-label"),
+      document.activeElement.textContent.trim(),
     ),
-    "Estimate cost for Whitening",
+    "Whitening",
   );
-  await page.locator("#choose-1").press("ArrowRight");
-  await page.locator("#care-2 .finderActions a").first().click();
+  await page.locator("#tab-care-1").press("ArrowRight");
+  await page.locator("#care-2 .serviceTile").filter({hasText:"Implants"}).click();
+  await page.locator("#care-2 .serviceActions a:visible").first().click();
   await page.waitForFunction(
     () => document.querySelector("#byTreatment")?.value === "6",
   );

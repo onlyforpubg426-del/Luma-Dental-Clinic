@@ -93,7 +93,7 @@
 .ribbon div{animation:glide 32s linear infinite;padding-right:.43em}
 .ribbon svg{color:#9fc2d5;width:.4em;height:.4em;margin-top:-.18em}
 @keyframes glide{to{transform:translateX(-50%)}}
-.tickerControl{position:absolute;z-index:1;right:2%;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--sky);color:var(--ink);font:600 13px Inter;letter-spacing:0}
+.tickerControl{position:absolute;z-index:1;right:2%;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;background:var(--sky);color:var(--ink);font:600 13px var(--sans);letter-spacing:0}
 .ribbon.paused,.ribbon.paused div,.ribbon:has(.tickerControl:hover) div{animation-play-state:paused}
 @media(prefers-reduced-motion:reduce){.tickerControl{display:none}.ribbon,.ribbon div{animation:none}}
 .careImage,.photoFrame img{width:100%;display:block;aspect-ratio:1;object-fit:cover;border-radius:24px}
@@ -159,3 +159,4 @@ footer.studioFooter {background:#0f3039; color:var(--paper); padding:clamp(3rem,
 .paired .photoPair .before{clip-path:none;order:-1}
 .compare:not(.paired).hideBefore .before figcaption,.compare:not(.paired).hideAfter .after figcaption{visibility:hidden}
 @media(max-width:650px){.casebar[aria-label="Choose a smile story"]{display:grid;grid-template-columns:1fr 1fr}.casebar[aria-label="Choose a smile story"] button{padding-inline:.4em;min-height:44px}}
+

@@ -1,0 +1,34 @@
+/* Preview-only equivalents for the Tailwind utility classes used by src/components/ui/demo.tsx. */
+:root {
+  --background: #ffffff;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body.gradient-dots-preview {
+  margin: 0;
+  background: var(--background);
+  font-family: "DM Sans", Arial, sans-serif;
+}
+body.gradient-dots-preview main {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+body.gradient-dots-preview main h1 {
+  position: relative;
+  z-index: 10;
+  margin: 0;
+  color: #09254c;
+  font-size: clamp(2.5rem, 8vw, 3.75rem);
+  font-weight: 800;
+  line-height: 1;
+  text-align: center;
+}

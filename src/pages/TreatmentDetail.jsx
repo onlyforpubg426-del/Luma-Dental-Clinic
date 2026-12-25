@@ -1,3 +1,4 @@
+import TreatmentArt from "../components/TreatmentArt";
 import { care, groups } from "../data/catalog";
 import { Clinicians } from "../components/Shared";
 export default function TreatmentDetail({ route }) {
@@ -34,12 +35,9 @@ export default function TreatmentDetail({ route }) {
             {(s.hi * 1000).toLocaleString("en-US")} ↗
           </a>
           {book}
+          <button data-explore={i} className="compareLink" aria-haspopup="dialog">Compare treatments</button>
         </div>
-        <img
-          className="careImage"
-          src={"/assets/care-" + i + ".webp"}
-          alt={s.name + " illustration"}
-        />
+        <TreatmentArt className="careImage" id={i}/>
       </div>
       <section className="studio">
         <div className="rise">
@@ -69,7 +67,7 @@ export default function TreatmentDetail({ route }) {
       <section className="studio">
         <div className="rise">
           <small className="label">Patient guide</small>
-          <h2>A closer look.</h2>
+          <h2>A closer <em>look.</em></h2>
         </div>
         <details>
           <summary>{s.q}</summary>
@@ -100,3 +98,5 @@ export default function TreatmentDetail({ route }) {
     </>
   );
 }
+
+

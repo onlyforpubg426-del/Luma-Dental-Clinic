@@ -42,14 +42,14 @@ function shareTags(path, route) {
     "og:url": origin + path,
     "og:title": route.title,
     "og:description": route.description,
-    "og:image": origin + "/assets/detail.jpg",
-    "og:image:type": "image/jpeg",
-    "og:image:width": "1280",
-    "og:image:height": "720",
+    "og:image": origin + "/assets/ice-molar.png",
+    "og:image:type": "image/png",
+    "og:image:width": "1207",
+    "og:image:height": "1303",
     "og:image:alt":
-      "Miniature dentists caring for a giant tooth at Luma Dental",
+      "The Luma Dental blue glass molar",
     "twitter:card": "summary_large_image",
-    "twitter:image": origin + "/assets/detail.jpg",
+    "twitter:image": origin + "/assets/ice-molar.png",
   };
   return Object.entries(fields)
     .map(([key, value]) => {
@@ -67,7 +67,7 @@ for (const [path, route] of Object.entries(routes)) {
   const preload = body.match(/^(?:<link [^>]+>)+/)?.[0] || "";
   const poster =
     path === "/"
-      ? '<link rel="preload" as="image" href="/assets/detail.jpg" fetchpriority="high">'
+      ? '<link rel="preload" as="image" href="/assets/ice-molar.png" fetchpriority="high">'
       : "";
   const motion =
     path === "/"
@@ -96,3 +96,4 @@ for (const [path, route] of Object.entries(routes)) {
   fs.writeFileSync("dist" + path + "index.html", html);
 }
 console.log("Prerendered", Object.keys(routes).length, "pages");
+

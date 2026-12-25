@@ -252,7 +252,7 @@ export default function DentistProfile({ route }) {
       <section className="studio">
         <div className="rise">
           <small className="label">Sample assignments</small>
-          <h2>Areas of care.</h2>
+          <h2>Areas of <em>care.</em></h2>
         </div>
         <div className="routes treatmentList">
           {care.map(
@@ -275,3 +275,4 @@ export default function DentistProfile({ route }) {
     </>
   );
 }
+

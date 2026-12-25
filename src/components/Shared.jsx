@@ -1,4 +1,7 @@
 import { Fragment } from "react";
+import {Contacts} from "../features/Clinics";
+import Current from "./Current";
+import { profiles } from "../data/catalog";
 export function Symbols() {
   return (
     <>
@@ -61,10 +64,10 @@ export function Footer({ locationHome, menu }) {
             <summary>Patient care</summary>
             <a href="/treatments/">Treatments</a>
             <a href="/visit/first-visit/">First visit</a>
-            <a href="/faq/">FAQs</a>
+            <a href="/faq/">FAQs</a><a href="/#articles">Guides</a>
           </details>
           <a className="footPlan" href="/costs/">
-            <img src="/assets/care-6.webp" loading="lazy" alt="" />
+            <img src="/assets/ice-molar.png" loading="lazy" alt="" />
             <span>
               Explore the 3D
               <br />
@@ -73,12 +76,14 @@ export function Footer({ locationHome, menu }) {
             <span aria-hidden="true">↗</span>
           </a>
         </div>
+        <div className="socialBar"><Contacts/><div><span>Share Luma</span><a target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=https%3A%2F%2Fluma-dental-clinic-lemon.vercel.app%2F">WhatsApp ↗</a><a target="_blank" rel="noopener noreferrer" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fluma-dental-clinic-lemon.vercel.app%2F">Facebook ↗</a></div></div>
         <div className="wordmark rise" aria-hidden="true">
           Luma <em>Dental</em>
           <svg viewBox="0 0 230 38">
             <path d="M3 4 Q102 58 226 2" pathLength="1" />
           </svg>
         </div>
+        <a href={locationHome==="#home"?"#appointments":"/#appointments"} className="floatVisit" aria-label="Preview appointment times"><svg aria-hidden="true"><use href="#calendar"/></svg></a>
         <a href="#home" className="backTop" aria-label="Back to top" hidden>
           <svg aria-hidden="true">
             <use href="#down" />
@@ -88,6 +93,7 @@ export function Footer({ locationHome, menu }) {
           <small>© 2026 Luma Dental</small>
           <a href="#home">Back to top ↑</a>
         </div>
+        <div className="gumline" aria-hidden="true"><svg viewBox="0 0 1440 175" preserveAspectRatio="none"><path fill="#cceefe" d="M0 100 Q110 50 260 100 T530 98 T810 90 T1100 74 Q1210 125 1330 65 T1440 69V175H0Z"/><path fill="#80c9f3" d="M0 110 Q110 60 260 110 T530 108 T810 100 T1100 84 Q1210 135 1330 75 T1440 79V175H0Z"/><path fill="#1586ce" d="M0 130 Q110 80 260 130 T530 128 T810 120 T1100 104 Q1210 155 1330 95 T1440 99V175H0Z"/></svg><img src="/assets/ice-molar.png" alt="" loading="lazy"/></div>
       </footer>
     </>
   );
@@ -402,6 +408,7 @@ export function Patients() {
             </span>
           </a>
         </div>
+        <Current flip />
       </section>
     </>
   );
@@ -420,12 +427,19 @@ export function Specialists() {
           <h2>
             Six dentists.
             <br />
-            <em>One studio.</em>
+            <em>One team.</em>
           </h2>
           <p>
             Find a dentist by the care you need, or let us match you when you
             book.
           </p>
+          <div className="teamPicker" role="group" aria-label="Show a dentist">
+            {[1,2,5,4,6,3].map(id => (
+              <button key={id} data-show-dentist={id} aria-label={"Show " + profiles[id][0]} title={profiles[id][0]}>
+                <img loading="lazy" src={"/assets/profile-" + id + ".webp"} alt=""/>
+              </button>
+            ))}
+          </div>
           <a className="moreLink" href="/team/">
             Meet all six{" "}
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -581,3 +595,5 @@ export function Specialists() {
     </>
   );
 }
+
+

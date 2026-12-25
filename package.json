@@ -10,9 +10,11 @@
     "lint": "eslint src tests scripts",
     "test:design": "node tests/design.js",
     "test:browser": "node tests/interactions.js",
+    "test:explorer": "node tests/explorer.js",
     "test:audit": "node tests/browser.js && node tests/compare.js"
   },
   "dependencies": {
+    "framer-motion": "^15.0.3",
     "gsap": "^3.15.1",
     "motion": "^12.43.0",
     "react": "^19.3.1",

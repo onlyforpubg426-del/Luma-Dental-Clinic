@@ -1,0 +1,1308 @@
+/* Locally served Google Fonts. */
+@font-face {
+  font-family: "DM Sans";
+  src: url(/assets/dm-sans.woff2) format("woff2");
+  font-weight: 400 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Instrument Serif";
+  src: url(/assets/instrument-italic.woff2) format("woff2");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --ink: #09254c;
+  --quiet: #3f5673;
+  --accent: #0760ca;
+  --pool: #f1f8ff;
+  --sky: #e2f2ff;
+  --line: #16477a24;
+  --gutter: 6.2vw;
+  --blue: linear-gradient(115deg, #0679ec, #0654ce);
+  --sans: "DM Sans", Arial, sans-serif;
+  --serif: var(--sans);
+  --italic: "Instrument Serif", Georgia, serif;
+  --bar: max(78px, 6.6vw);
+  --display: clamp(2.65rem, 4.65vw, 6rem);
+}
+body,
+body header nav,
+body :is(h1, h2, h3, h4, .brand, .wordmark, .label, .eyeline, .quote, .kicker),
+body .studioFooter .wordmark {
+  font-family: var(--sans);
+}
+body :is(h1, h2, h3, h4) {
+  font-weight: 540;
+  letter-spacing: -0.048em;
+}
+body main :is(h1, h2) em,
+body main .tour h2 em,
+body .signature p em {
+  font-family: var(--italic);
+  font-weight: 400;
+  font-style: italic;
+  letter-spacing: -0.025em;
+  font-size: 1.14em;
+  line-height: 0.9;
+  color: var(--accent);
+}
+body main h2 {
+  line-height: 1.06;
+}
+body main p {
+  font-weight: 430;
+  line-height: 1.58;
+  letter-spacing: -0.01em;
+}
+body .eyeline,
+body .label,
+.specialty {
+  font-weight: 680;
+  letter-spacing: 0.13em;
+  line-height: 1.5;
+  font-size: 0.77rem;
+}
+body .eyeline:before,
+.specialty:before {
+  display: inline-block;
+  content: "";
+  vertical-align: middle;
+  width: 2.4em;
+  height: 2px;
+  border-radius: 0;
+  margin: 0 0.95em 0.16em 0;
+  background: linear-gradient(90deg, #0a60e4, #46c8ff);
+}
+body header:not(.scrolled) {
+  background: transparent;
+}
+body header:is(.scrolled, .expanded) {
+  background: #ffffffed;
+  box-shadow: 0 4px 22px #1039780c;
+  backdrop-filter: blur(22px);
+}
+body header .brand,
+body header:not(.scrolled) .brand {
+  font-size: clamp(1.4rem, 1.94vw, 2rem);
+  letter-spacing: -0.057em;
+  font-weight: 690;
+}
+body header .brand img {
+  width: 1.45em;
+}
+body header nav,
+body header:not(.scrolled) nav {
+  font-size: clamp(0.9rem, 1.12vw, 1.1rem);
+  font-weight: 540;
+}
+body header .pill.glass,
+body.inside header .pill.glass,
+body header.scrolled .pill.glass {
+  background: var(--ink) !important;
+  color: white !important;
+  border: 0;
+  font-size: 0.975rem;
+  height: 3.06rem;
+  padding: 0 1.52em;
+  font-weight: 570;
+  gap: 1em;
+}
+body header .pill.glass:before {
+  background: #065dce;
+}
+@media (min-width: 981px) {
+  body header nav > a {
+    padding-inline: 1.1em;
+  }
+  body header nav .extraLink {
+    display: none;
+  }
+  body header nav:before {
+    background: #c4e4ff90;
+  }
+  body header .catalogToggle {
+    margin-right: 0.55em;
+  }
+}
+@media (min-width: 981px) and (max-width: 1150px) {
+  body header nav > a {
+    padding-inline: 0.72em;
+  }
+}
+@media (max-width: 980px) {
+  :root {
+    --bar: 72px;
+    --gutter: 5.5vw;
+  }
+  body header,
+  body header:not(.scrolled),
+  body header.scrolled {
+    padding-inline: var(--gutter) 3vw;
+  }
+  body header nav > a {
+    font-weight: 500;
+  }
+  body header .pill.glass,
+  body.inside header .pill.glass,
+  body header.scrolled .pill.glass {
+    height: 44px;
+    font-size: 0.87rem;
+    gap: 0.6em;
+    padding-inline: 1.25em;
+  }
+}
+@media (max-width: 480px) {
+  body header .brand,
+  body header:not(.scrolled) .brand {
+    font-size: clamp(1rem, 5.35vw, 1.36rem);
+  }
+  body header .pill.glass,
+  body.inside header .pill.glass,
+  body header.scrolled .pill.glass {
+    font-size: 0.8rem;
+    padding-inline: 1.12em;
+  }
+}
+@media (max-width: 359px) {
+  body header .pill.glass svg {
+    display: none;
+  }
+}
+
+/* One continuous field of light under the navigation and scene. */
+.iceHero {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin-top: calc(-1 * var(--bar));
+  padding-top: var(--bar);
+  background: white;
+}
+.iceFrame {
+  width: 100%;
+  padding-inline: var(--gutter);
+  display: flex;
+  align-items: center;
+  min-height: clamp(43vw, calc(100svh - var(--bar)), 61vw);
+}
+.iceIntro {
+  position: relative;
+  z-index: 1;
+  width: 51%;
+  padding: 4vw 0 6vw;
+}
+.specialty {
+  color: #075fbc;
+  text-transform: uppercase;
+  font-size: clamp(0.73rem, 0.95vw, 0.98rem);
+  margin-bottom: 1.8em;
+}
+body main .iceIntro h1 {
+  font: 560 7.32vw/0.98 var(--sans);
+  letter-spacing: -0.071em;
+  white-space: nowrap;
+  word-spacing: 0;
+}
+body main .iceIntro h1 em {
+  position: relative;
+  display: inline-block;
+  color: #0667db;
+  font: italic 400 1.23em/0.97 var(--italic);
+  letter-spacing: -0.042em;
+
+  padding: 0 0.09em 0.19em 0.045em;
+  margin: 0 0 -0.19em -0.045em;
+}
+.iceIntro h1 svg {
+  position: absolute;
+  width: 0.43em;
+  height: 0.43em;
+  top: 0.14em;
+  left: 101%;
+  color: #128cf2;
+}
+body main .iceIntro p {
+  font-size: clamp(1rem, 1.42vw, 1.55rem);
+  max-width: 24em;
+  line-height: 1.52;
+  margin-top: 1.45em;
+  text-wrap: pretty;
+  color: #334e70;
+}
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 2.05rem;
+}
+.iceIntro .heroActions .pill {
+  font-size: clamp(0.95rem, 1.18vw, 1.22rem);
+  height: 3.52em;
+  padding: 0 1.62em;
+  white-space: nowrap;
+  font-weight: 590;
+}
+.iceIntro .primary {
+  box-shadow:
+    0 0.55em 1.3em -0.45em #0965d864,
+    inset 0 1px 1px #ffffff59;
+}
+.iceIntro .explore {
+  border: 1px solid #a4beda;
+  background: #ffffff45;
+}
+.iceIntro .explore:before {
+  background: white;
+}
+.iceIntro .explore svg {
+  width: 1.05em;
+}
+.iceIntro .explore:hover svg {
+  transform: translateY(3px);
+}
+.teamPreview,
+.teamPreview span:first-child,
+.teamPreview strong {
+  display: flex;
+  align-items: center;
+}
+.teamPreview {
+  width: fit-content;
+  gap: 1em;
+  margin-top: 3.25rem;
+  font-size: clamp(0.84rem, 1vw, 1.05rem);
+  line-height: 1.45;
+  color: var(--quiet);
+}
+.teamPreview strong {
+  gap: 0.45em;
+  color: var(--ink);
+  font-weight: 640;
+  font-size: 1.08em;
+}
+.teamPreview svg {
+  width: 1em;
+  height: 1em;
+  transition: translate 0.35s var(--ease);
+}
+.teamPreview img {
+  width: 3.2em;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid white;
+  object-position: 50% 26%;
+  background: var(--sky);
+  transition: transform 0.4s var(--ease);
+}
+.teamPreview img + img {
+  margin-left: -0.94em;
+}
+.teamPreview:hover strong {
+  color: var(--accent);
+}
+.teamPreview:hover svg {
+  translate: 2px -2px;
+}
+.teamPreview:hover img:nth-child(even) {
+  transform: translateY(-0.32em);
+}
+
+.iceScene {
+  position: absolute;
+  width: 50vw;
+  aspect-ratio: 1;
+  left: 48.6%;
+  top: 52.5%;
+  translate: 0 -50%;
+  isolation: isolate;
+}
+.iceArt {
+  position: absolute;
+  inset: 4%;
+  user-select: none;
+  touch-action: pan-y;
+  pointer-events: none;
+}
+.iceArt img,
+.iceArt canvas {
+  position: absolute;
+  display: block;
+}
+.iceArt img {
+  left: 3.46%;
+  top: 3.385%;
+  width: 92.846%;
+  height: 100.23%;
+  rotate: 10.89deg;
+  transform-origin: 50.12% 46.5%;
+}
+.iceArt canvas {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.iceArt canvas:active {
+  cursor: grabbing;
+}
+.iceArt.rendered img {
+  opacity: 0;
+}
+.iceArt.rendered canvas {
+  visibility: visible;
+  pointer-events: auto;
+}
+.reflection {
+  position: absolute;
+  inset: 87% 16% 4%;
+  background: radial-gradient(
+    ellipse closest-side,
+    #096de471,
+    #5bc3ff44 58%,
+    transparent
+  );
+  filter: blur(0.55vw);
+  transform: rotate(-3deg);
+}
+.lightField {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.lightField svg {
+  position: absolute;
+  bottom: -7%;
+  left: -102%;
+  width: 227%;
+  height: 117%;
+  stroke: #ffffff97;
+  stroke-width: 1;
+  mask-image: linear-gradient(100deg, transparent 18%, #0002 41%, black 66%);
+}
+.lightField i {
+  position: absolute;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  box-shadow:
+    0 0.12vw 0.46vw #286fbe21,
+    inset 0 0 0.12vw #fff;
+  background:
+    radial-gradient(ellipse 19% 14% at 26% 23%, #fff 4%, transparent 90%),
+    radial-gradient(ellipse 19% 12% at 66% 84%, #fff9 22%, transparent),
+    radial-gradient(
+      circle at 51% 49%,
+      transparent 36%,
+      #64aaf944 54%,
+      #e0f8ffbc 63%,
+      #fff9 68%,
+      #3184f47d 72%
+    );
+}
+.modelTools,
+.sceneToggle {
+  display: none;
+}
+.turning .modelTools {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  top: 94%;
+  left: 0;
+  width: 100%;
+  pointer-events: none;
+}
+.modelTools button {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.63em;
+  font-size: 0.88rem;
+  font-weight: 540;
+  min-height: 44px;
+  color: #2d547a;
+}
+.modelTools svg {
+  width: 1.8em;
+  height: 1.6em;
+  transition: rotate 0.4s;
+}
+.modelTools button:hover svg {
+  rotate: -20deg;
+}
+.sceneToggle {
+  position: absolute;
+  bottom: 2.2vw;
+  right: 3vw;
+  width: max(44px, 2.8rem);
+  height: max(44px, 2.8rem);
+  border: 1px solid #154e8d38;
+  border-radius: 50%;
+  place-items: center;
+  background: #ffffff59;
+}
+.sceneToggle:hover {
+  background: #fff;
+}
+.sceneToggle svg {
+  width: 1.18em;
+  stroke-width: 2.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sceneToggle {
+    display: grid;
+  }
+  .iceIntro > * {
+    animation: blueRise 0.8s var(--ease) backwards;
+  }
+  .iceIntro h1 {
+    animation-delay: 0.06s;
+  }
+  .iceIntro p {
+    animation-delay: 0.14s;
+  }
+  .heroActions {
+    animation-delay: 0.2s;
+  }
+  .teamPreview {
+    animation-delay: 0.26s;
+  }
+  .iceScene {
+    animation: arrive 1.22s var(--ease) backwards;
+  }
+  .iceArt {
+    animation: floatTooth 6s ease-in-out infinite;
+  }
+  .reflection {
+    animation: soften 6s ease-in-out infinite;
+  }
+  .lightField i {
+    animation: bubbleDrift 8s ease-in-out infinite alternate;
+  }
+  .lightField svg {
+    animation: tide 12s ease-in-out infinite alternate;
+  }
+  .iceHero:is([data-paused="true"], .away) * {
+    animation-play-state: paused;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4%) rotate(-9deg) scale(0.86);
+  }
+}
+@keyframes floatTooth {
+  50% {
+    transform: translateY(calc(-2.45% * var(--fade, 1)));
+  }
+}
+@keyframes soften {
+  50% {
+    opacity: calc(0.55 * var(--fade, 1));
+    scale: 0.8;
+  }
+}
+@keyframes bubbleDrift {
+  to {
+    transform: translate(1vw, -3vw) scale(1.1);
+  }
+}
+@keyframes tide {
+  to {
+    transform: translateY(5%) rotate(4deg);
+  }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 6/5) {
+  .iceFrame {
+    min-height: 74vw;
+  }
+  .iceIntro {
+    padding-block: 8vw;
+  }
+}
+@media (max-width: 1060px) {
+  .iceIntro .heroActions .pill {
+    font-size: clamp(0.83rem, 1.52vw, 1rem);
+    padding-inline: 1.21em;
+  }
+  .heroActions {
+    gap: 0.65rem;
+  }
+  .teamPreview {
+    margin-top: 2.2rem;
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .iceFrame {
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+    min-height: calc(100svh - var(--bar));
+  }
+  .iceIntro {
+    width: 100%;
+    text-align: center;
+    padding: clamp(2rem, 4svh, 3rem) 3vw 0;
+  }
+  .specialty {
+    font-size: clamp(0.65rem, 2.7vw, 0.8rem);
+    margin-bottom: 1.35em;
+  }
+  body main .iceIntro h1 {
+    font-size: clamp(2.7rem, 14vw, 5.5rem);
+  }
+  body main .iceIntro p {
+    width: 89%;
+    max-width: 25em;
+    font-size: clamp(0.98rem, 3.8vw, 1.18rem);
+    margin: 1em auto 0;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+  .heroActions {
+    margin-top: 1.45rem;
+    justify-content: center;
+  }
+  .iceIntro .heroActions .pill {
+    font-size: clamp(0.8rem, 3.5vw, 1rem);
+    height: 3.5em;
+    padding-inline: 1.22em;
+    gap: 0.52em;
+  }
+  .teamPreview {
+    display: none;
+  }
+  .iceScene {
+    position: relative;
+    inset: auto;
+    translate: none;
+    width: clamp(305px, min(100vw, 51svh), 560px);
+    margin: 0 auto 2.65rem;
+  }
+  .iceArt {
+    inset: 5%;
+  }
+  .lightField svg {
+    mask-image: none;
+    left: -65%;
+  }
+  .sceneToggle {
+    bottom: 1rem;
+    right: 4vw;
+  }
+  .turning .modelTools {
+    top: 93%;
+  }
+  .modelTools button {
+    font-size: 0.81rem;
+  }
+}
+@media (max-width: 359px) {
+  .iceIntro .heroActions .pill {
+    padding-inline: 0.94em;
+    font-size: 0.77rem;
+    height: 44px;
+  }
+  .iceIntro .heroActions {
+    gap: 0.42rem;
+  }
+}
+
+/* Keep both the controls and the reflection within reach on short displays. */
+@media (min-width: 1061px) and (min-aspect-ratio: 9/5) {
+  .iceFrame {
+    min-height: max(39vw, 100svh - var(--bar));
+  }
+  .iceIntro {
+    padding: 2.2vw 0 3.4vw;
+  }
+  body main .iceIntro h1 {
+    font-size: 6.54vw;
+  }
+  .iceScene {
+    width: 42vw;
+    left: 52%;
+    top: 53%;
+  }
+  .specialty {
+    margin-bottom: 1.15em;
+  }
+  body main .iceIntro p {
+    font-size: 1.32vw;
+    margin-top: 1.25em;
+  }
+  .teamPreview {
+    margin-top: 1.7vw;
+  }
+  .heroActions {
+    margin-top: 1.55vw;
+  }
+  .turning .modelTools {
+    top: 92%;
+  }
+}
+@media (max-width: 760px) and (max-height: 744px) {
+  .iceIntro {
+    padding-top: 1rem;
+  }
+  .iceIntro .specialty {
+    margin-bottom: 1em;
+  }
+  body main .iceIntro p {
+    font-size: 0.94rem;
+    max-width: 24em;
+    margin-top: 0.95em;
+  }
+  .heroActions {
+    margin-top: 1rem;
+  }
+  .iceScene {
+    width: clamp(258px, 45svh, 335px);
+    margin-bottom: 2.6rem;
+  }
+  .turning .modelTools {
+    top: 91%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .iceIntro h1 svg {
+    animation: gleam 5s 1s ease-in-out infinite;
+  }
+  @keyframes gleam {
+    0%,
+    38%,
+    100% {
+      transform: none;
+    }
+    18% {
+      transform: scale(0.8) rotate(9deg);
+      opacity: 0.65;
+    }
+    28% {
+      transform: scale(1.08);
+    }
+  }
+}
+@media (forced-colors: active) {
+  body main .iceIntro h1 em {
+    -webkit-text-fill-color: currentColor;
+  }
+}
+
+/* Treatment finder */
+.services {
+  padding-block: calc(0.88 * var(--pageGap)) var(--pageGap);
+}
+.servicesHeading h2 em {
+  white-space: nowrap;
+}
+.services .studioNumbers {
+  gap: 1.65rem;
+}
+.services .studioNumbers a {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 44px;
+  padding: 0.5em 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.94rem;
+}
+.services .studioNumbers b {
+  font-size: 2.45rem;
+  font-weight: 490;
+  letter-spacing: -0.058em;
+}
+.services .studioNumbers a:hover {
+  border-color: currentColor;
+}
+.services .finderTabs {
+  gap: 0.52rem;
+}
+.services .finderTabs button {
+  font-size: 1rem;
+  transition: background-color 0.24s;
+  line-height: 1.25;
+}
+.serviceTile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.85rem 1.5rem 1.4rem;
+  background: linear-gradient(155deg, #f5faff, #e3f2ff);
+  border: 1px solid #aacbee47;
+}
+.serviceTile .artSlot {
+  width: 73%;
+  border-radius: 50%;
+  transition: transform 0.6s var(--ease);
+}
+.serviceTile span {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0;
+  font-weight: 560;
+  line-height: 1.16;
+  font-size: clamp(1.15rem, 1.74vw, 2.2rem);
+}
+.serviceTile svg {
+  padding: 0.28em;
+  width: 1.56em;
+  height: 1.56em;
+  background: white;
+  color: var(--accent);
+  border-radius: 50%;
+  transition:
+    transform 0.4s var(--ease),
+    background 0.25s,
+    color 0.25s;
+}
+.serviceTile:is(:hover, :focus-visible, [aria-expanded="true"]) svg {
+  background: var(--accent);
+  color: white;
+}
+.serviceTile[aria-expanded="true"] svg {
+  transform: rotate(45deg);
+}
+.serviceTile[aria-expanded="true"] {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.serviceDetails {
+  border: 1px solid #b9dbff;
+  background: linear-gradient(103deg, #f2f9ff, #e6f3ff);
+}
+.serviceActions a {
+  color: var(--accent);
+}
+.services > .moreLink {
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+@media (max-width: 960px) {
+  .services .finderTabs button {
+    padding-inline: 1em;
+    font-size: 0.91rem;
+  }
+  .services .studioNumbers a {
+    font-size: 0.86rem;
+  }
+  .services .studioNumbers b {
+    font-size: 1.85rem;
+  }
+  .serviceTile {
+    padding: 1.2rem;
+  }
+}
+@media (max-width: 650px) {
+  .servicesHeading {
+    gap: 1rem;
+  }
+  .services .studioNumbers {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 1.5rem;
+  }
+  .services .studioNumbers a {
+    font-size: 0.87rem;
+  }
+  .services .finderTabs {
+    margin: 1.4rem 0 1.3rem;
+    gap: 0.38rem;
+  }
+  .services .finderTabs button {
+    padding: 0.45em 0.9em;
+    font-size: 0.84rem;
+  }
+  .serviceTile {
+    gap: 1rem;
+    padding: 1rem 0.78rem 0.85rem;
+  }
+  .serviceTile .artSlot {
+    width: 86%;
+  }
+  .serviceTile span {
+    font-size: 1rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .serviceGrid:not(.in) .serviceTile {
+    animation: none;
+  }
+  .serviceGrid.in .serviceTile {
+    animation: blueRise 0.6s var(--ease) var(--delay) backwards;
+  }
+  .serviceTile:is(:hover, :focus-visible) .artSlot {
+    transform: scale(1.06);
+  }
+  .readingList.in a,
+  .visitFields.in,
+  .feedback.in .ratings button {
+    animation: blueRise 0.65s var(--ease) backwards;
+  }
+  .readingList.in a:nth-child(2),
+  .feedback.in .ratings button:nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  .readingList.in a:nth-child(3),
+  .feedback.in .ratings button:nth-child(3) {
+    animation-delay: 0.18s;
+  }
+}
+
+/* Cooler paper and navy divide the long homepage into chapters. */
+body main #about,
+body main .patients.editorial {
+  background: linear-gradient(125deg, #f4faff, #e2f1ff);
+}
+body main .journey {
+  background: #fff;
+}
+body main .directions {
+  background: linear-gradient(12deg, #e6f4ff, white 80%);
+}
+.feedback {
+  background:
+    radial-gradient(ellipse at 95% 100%, #09529f, transparent 63%), #09254c;
+  color: white;
+}
+.feedback .eyeline,
+.feedback .reviewOverview h2 em {
+  color: #89d6ff;
+}
+.feedback .reviewOverview p,
+.feedback .reviewTools span {
+  color: #d3e5fc;
+}
+.feedback .reviewTools button {
+  color: #fff;
+}
+.feedback .reviewTools .motionButton {
+  color: var(--ink);
+  background: #e4f3ff;
+}
+.feedback .ratings button {
+  background: #ffffff0d;
+  color: white;
+  border-color: #b9e1ff4f;
+  transition:
+    background 0.25s,
+    border-color 0.25s;
+}
+.feedback :focus-visible {
+  outline-color: #9bdcff;
+}
+.feedback .ratings button:is(:hover, :focus-visible, [aria-current="true"]) {
+  background: #1774d54d;
+  border-color: #8bd5ff;
+}
+.ratings .stars {
+  color: #8fdcff;
+}
+.reviewSet figure {
+  color: var(--ink);
+}
+.reviewSet blockquote {
+  line-height: 1.45;
+  letter-spacing: -0.018em;
+}
+.reviewWalls.offscreen .reviewBelt {
+  animation-play-state: paused;
+}
+body main #planner,
+body.inside main > .studio:has(+ #planner) {
+  background: var(--pool);
+}
+#planner .model {
+  background: radial-gradient(ellipse at 50% 45%, #f7fdff, #d9edff);
+}
+#planner .planGoals button[data-goal]:not([aria-pressed="true"]) {
+  background: #f4f9ff;
+  border-color: #cddff2;
+}
+#planner .planGoals button[data-goal]:hover {
+  border-color: var(--accent);
+}
+body .benefit {
+  background:
+    radial-gradient(circle at 92% 92%, #92d6ff, transparent 35%),
+    linear-gradient(110deg, #f0f8ff, #cde7ff);
+}
+body main .visitPreview {
+  background: linear-gradient(112deg, #eaf6ff 25%, #badfff);
+}
+.visitFields {
+  box-shadow: 0 1.1rem 3rem #28558910;
+}
+body .visitFields .branchTabs button {
+  font-weight: 600;
+}
+body .visitFields .visitLine strong {
+  font-size: 1.23rem;
+}
+body .visitFields .slotGrid button[aria-pressed="true"] {
+  background: var(--ink);
+  color: white;
+  border-color: transparent;
+}
+body main .faq details[open] summary,
+body.inside main details[open] summary {
+  color: var(--accent);
+}
+body .studioFooter .wordmark em {
+  color: #076bdb;
+}
+body .studioFooter .wordmark {
+  color: var(--ink);
+}
+body .studioFooter .gumline img {
+  mix-blend-mode: normal;
+}
+body dialog .kicker {
+  color: var(--accent);
+  font-weight: 610;
+}
+body dialog h2 em {
+  font: italic 1.12em/0.9 var(--italic);
+  color: var(--accent);
+  letter-spacing: -0.023em;
+}
+body dialog select,
+body dialog input,
+body.inside .filters select,
+body.inside .matchBar select {
+  border-radius: 0.84rem;
+  border: 1px solid #b5cbe4;
+}
+body dialog::backdrop {
+  background: #031c3e73;
+  backdrop-filter: blur(5px);
+}
+
+/* Shared interior pages */
+body.inside main > :is(.opening, .feature, .studio):first-child {
+  background:
+    radial-gradient(ellipse 65vw 34rem at 100% 0, #d4edff, transparent),
+    linear-gradient(#f7fbff, var(--pool) 39rem);
+}
+body.inside main .studio:has(.sequence),
+body.inside main .studio:has(.treatmentList) {
+  background: white;
+}
+body.inside main :is(.opening, .studio, .feature) h1 {
+  font-weight: 520;
+  letter-spacing: -0.058em;
+}
+body.inside main .studio h2 {
+  font-weight: 510;
+  letter-spacing: -0.05em;
+}
+body main .studio > .rise > .label:before,
+body.inside main .opening .label:before {
+  content: "";
+  display: inline-block;
+  vertical-align: middle;
+  width: 2.4em;
+  height: 2px;
+  margin: 0 0.9em 0.14em 0;
+  background: linear-gradient(90deg, #0a60e4, #46c8ff);
+}
+body.inside main .opening .label {
+  gap: 0;
+}
+body.inside main .studio > p,
+body.inside main .opening p {
+  color: var(--quiet);
+}
+body.inside main .directory .category h3 {
+  font-weight: 510;
+  letter-spacing: -0.04em;
+}
+body.inside .category .label {
+  font-size: 0.97rem;
+  font-weight: 650;
+}
+body.inside .directory .category a {
+  transition: color 0.28s;
+  min-height: 48px;
+}
+body.inside .directory .category a:hover {
+  color: var(--accent);
+}
+body.inside .directory .category a img {
+  transition: transform 0.42s var(--ease);
+}
+body.inside .directory .category a:hover img {
+  transform: scale(1.11);
+}
+body.inside .profileTile .photoFrame span {
+  border-radius: 2rem;
+}
+body.inside .step h3 {
+  font-weight: 500;
+  line-height: 1.15;
+}
+body .catalog summary,
+body .need h3 span,
+body .result .price h3,
+body.inside .studio > details summary,
+body .studioFooter .footerGroup summary,
+body #planner .planStep span,
+body .facade text {
+  font-family: var(--sans);
+}
+@media (min-width: 651px) {
+  .inside .directory .category .object {
+    border-radius: 1.3rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .teamPreview:hover img:nth-child(even),
+  body.inside .directory .category a:hover img {
+    transform: none;
+  }
+}
+
+/* The canvas moves through the white space into the finder. */
+.iceHero {
+  overflow: visible;
+  clip-path: inset(0 0 -200%);
+  z-index: 2;
+}
+.iceHero .specialty:before,
+body .iceIntro .heroActions .primary {
+  background: #0862d8;
+}
+.iceHero .lightField {
+  opacity: var(--ambient, 1);
+}
+.iceHero .reflection,
+.iceHero .modelTools,
+.iceHero .sceneToggle {
+  opacity: var(--fade, 1);
+}
+.iceHero .lightField svg {
+  stroke: #72b6ee53;
+}
+.iceHero.inFlight .iceArt canvas,
+.iceHero.inFlight .modelTools button,
+.iceHero.inFlight .sceneToggle {
+  pointer-events: none;
+}
+.iceHero .iceScene {
+  animation: none;
+}
+.iceHero .iceArt {
+  will-change: translate, scale;
+}
+.iceHero.away .iceArt {
+  will-change: auto;
+}
+.services {
+  border-top: 0;
+  padding-top: clamp(2.5rem, 4vw, 6rem);
+}
+.glassArt,
+.glassArt.object {
+  display: block;
+  aspect-ratio: 1;
+  flex: none;
+  background-image: url("/assets/glass-treatments.png");
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  mix-blend-mode: multiply;
+}
+.serviceTile .artSlot {
+  border-radius: 0;
+}
+.serviceTile {
+  background: #eef7ff;
+}
+.inside .directory a .glassArt {
+  width: 2.85em;
+}
+.inside .directory .glassArt.object {
+  border-radius: 0;
+}
+.inside main .opening > .glassArt {
+  border-radius: 0;
+  height: auto;
+  max-height: none;
+}
+@media (max-width: 760px) {
+  .servicesHeading {
+    grid-template-columns: minmax(0, 1fr) 29%;
+    gap: 0;
+  }
+  .servicesHeading h2 {
+    font-size: clamp(1.9rem, 8.6vw, 3.4rem);
+  }
+  .servicesHeading .eyeline {
+    font-size: 0.68rem;
+  }
+  .services .studioNumbers {
+    width: 87vw;
+  }
+}
+
+/* Shared headline rhythm and the same two typefaces throughout the site. */
+body main :is(h1, h2):not(#luma-heading),
+body dialog h2 {
+  font-family: var(--sans);
+  font-weight: 560;
+  letter-spacing: -0.058em;
+}
+body main :is(h1, h2):not(#luma-heading) em,
+body .benefit h3 em,
+body .studioFooter .wordmark em {
+  font-family: var(--italic);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.035em;
+}
+body .benefit h3 em {
+  font-size: 1.16em;
+  color: var(--accent);
+}
+body .studioFooter .wordmark em {
+  font-size: 1.1em;
+}
+body .studioFooter .wordmark {
+  font-weight: 560;
+}
+body .planGoals .glassArt {
+  mix-blend-mode: normal;
+}
+body .serviceTile .glassArt {
+  filter: contrast(1.025);
+}
+.iceHero .reflection {
+  opacity: var(--fade, 1) !important;
+}
+.iceHero.inFlight .modelTools,
+.iceHero.inFlight .sceneToggle {
+  visibility: hidden;
+}
+
+/* Keep the landing target stable while its illustration moves. */
+.artSlot {
+  aspect-ratio: 1;
+  flex: none;
+}
+.artSlot .glassArt {
+  width: 100%;
+  height: 100%;
+}
+.servicesHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .services.choreographed .serviceTile {
+    animation: none;
+  }
+  .services.choreographed:not(.landed) .serviceTile,
+  .services.choreographed:not(.landed) .artSlot {
+    transform: none;
+  }
+  .choreographed .servicesHeading,
+  .choreographed .finderTabs {
+    opacity: var(--title-in, 1);
+    transform: translateY(calc(16px * (1 - var(--title-in, 1))));
+  }
+  .choreographed .finderTabs {
+    opacity: var(--tabs-in, 1);
+  }
+  .choreographed :is(.servicesHeading, .finderTabs):focus-within {
+    opacity: 1;
+    transform: none;
+  }
+  .choreographed .serviceCell:first-child .serviceTile {
+    opacity: var(--stage, 1);
+  }
+  .choreographed .serviceCell:not(:first-child) .serviceTile {
+    opacity: 0;
+    transition:
+      opacity 0.25s,
+      box-shadow 0.38s,
+      transform 0.38s var(--ease);
+  }
+  .choreographed.landed .serviceCell:not(:first-child) .serviceTile.onStage,
+  .choreographed .serviceCell .serviceTile:focus-visible {
+    opacity: 1;
+    transition:
+      opacity 0.4s ease var(--delay),
+      box-shadow 0.38s,
+      transform 0.38s var(--ease);
+  }
+  .choreographed .serviceGrid:not([hidden]) .serviceCell:first-child .glassArt {
+    opacity: var(--merge, 1);
+    clip-path: inset(0 0 var(--reveal, 0%) 0);
+  }
+  .choreographed .serviceCell:not(:first-child) .glassArt {
+    opacity: 0;
+    transform: translateY(9%) scale(0.86) rotate(-5deg);
+    transition:
+      opacity 0.25s ease,
+      transform 0.4s var(--ease);
+  }
+  .choreographed.landed .serviceCell:not(:first-child) .onStage .glassArt,
+  .choreographed
+    .serviceCell:not(:first-child)
+    .serviceTile:focus-visible
+    .glassArt {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.52s ease var(--delay),
+      transform 0.72s var(--ease) var(--delay);
+  }
+  .choreographed .serviceTile:focus-visible .glassArt {
+    transition-delay: 0ms !important;
+  }
+  .choreographed .serviceCell:first-child .serviceTile {
+    box-shadow:
+      0 0 0 1px rgb(45 158 255 / var(--glint, 0)),
+      0 10px 38px rgb(22 134 255 / calc(var(--glint, 0) * 0.4));
+  }
+  .choreographed .serviceCell:first-child .serviceTile[aria-expanded="true"] {
+    box-shadow: inset 0 0 0 1.5px var(--accent);
+  }
+}
+
+.choreographed.approaching .finderTabs,
+.choreographed.approaching .servicesHeading,
+.choreographed:not(.landed) .serviceTile {
+  pointer-events: none;
+}
+.choreographed .serviceTile:focus-visible .glassArt {
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+
+
+/* Hero halftone backdrop, full-bleed edge to edge. */
+.iceHero > .iceDots {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: var(--ambient, 1);
+}
+.heroDotsField {
+  will-change: background-position;
+}

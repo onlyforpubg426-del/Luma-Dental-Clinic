@@ -3,6 +3,64 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
+// Short, reversible entrances share the same scroll range. Only decoration
+// travels through an entire viewport, so controls settle before use.
+function animateSections() {
+  function enter(selector, children, distance = 36) {
+    const root = document.querySelector(selector);
+    if (!root) return;
+    const targets = children ? root.querySelectorAll(children) : root;
+    gsap.fromTo(targets, { y: distance, opacity: .25 }, {
+      y: 0, opacity: 1, duration: 1, stagger: .12, ease: "power2.out",
+      scrollTrigger: {
+        trigger: root, start: "top 99%", end: "top 65%", scrub: .32,
+      },
+    });
+  }
+  enter("#specialists > .rise:first-child", ":scope > .eyeline, h2, p, .teamPicker");
+  enter("#specialists .track", ".profileTile:nth-child(-n+2)", 48);
+  enter("#patient-care .sectionRow", ":scope > *");
+  enter("#patient-care .track", ".need:nth-child(-n+3)", 48);
+  enter("#clinics", ".tourTop, .tourNav", 26);
+  enter("#directions", ":scope > div:first-child, .sampleMap");
+  enter("#smiles", ":scope > .rise, .casebar");
+  enter("#smiles .showcase", ":scope > div:first-child", 30);
+  enter(".reviewOverview", ":scope > div:first-child, .ratings button");
+  enter(".reviewWalls", null, 45);
+  enter("#planner", ":scope > .rise");
+  enter("#planner .choices", ".planHead, .planGoals, .planMethod");
+  enter("#planner .result", ".planStep, .price", 20);
+  enter(".benefit", ":scope > div, button");
+  enter("#faq", ":scope > div:first-child", 26);
+  enter("#faq > div:last-child", "details", 28);
+  enter("#articles", ":scope > .eyeline, h2");
+  enter("#appointments", ".visitLead > *");
+  enter(".visitFields", null, 42);
+  enter(".footGrid", ":scope > *", 25);
+
+  for (const layer of document.querySelectorAll(".current")) {
+    const section = layer.closest("#about") ? layer.closest(".directorWrap") : layer.parentElement;
+    gsap.fromTo(layer.querySelector("svg"), { xPercent:-6, yPercent:10 }, {
+      xPercent:6, yPercent:-8, ease:"none",
+      scrollTrigger:{trigger:section, start:"top bottom", end:"bottom top", scrub:.55},
+    });
+    gsap.fromTo(layer.querySelectorAll("i"), { y:55, scale:.8 }, {
+      y:-66, scale:1.12, stagger:.15, ease:"none",
+      scrollTrigger:{trigger:section, start:"top bottom", end:"bottom top", scrub:.5},
+    });
+  }
+  for (const art of document.querySelectorAll(".readingList .guideArt, .benefit .glassArt")) {
+    gsap.fromTo(art, { y:26, scale:.95 }, {
+      y:0, scale:1, ease:"power1.out",
+      scrollTrigger:{trigger:art.parentElement,start:"top 97%",end:"top 54%",scrub:.36},
+    });
+  }
+  gsap.fromTo(".gumline img", { xPercent:95, yPercent:35, rotation:42 }, {
+    xPercent:0, yPercent:0, rotation:9, ease:"power2.out",
+    scrollTrigger:{trigger:".wordmark", start:"top 94%", end:"bottom 82%", scrub:.55},
+  });
+}
+
 export function choreograph(motionAllowed) {
   const mm = gsap.matchMedia();
   const director = document.querySelector(".directorWrap");
@@ -10,6 +68,7 @@ export function choreograph(motionAllowed) {
   const buttons = [...journey.querySelectorAll(".tourNav button")];
 
   mm.add(motionAllowed, () => {
+    document.body.classList.add("sectionMotion");
     // Sticky stages stay in document flow, including when focus skips past them.
     director.classList.add("staged");
     journey.classList.add("staged");
@@ -35,27 +94,33 @@ export function choreograph(motionAllowed) {
       journey.classList.toggle("staged", fits);
     }
     fit();
+    animateSections();
     ScrollTrigger.addEventListener("refreshInit", fit);
     gsap
       .timeline({
         scrollTrigger: {
           trigger: director,
-          start: "top 62%",
+          start: "top 85%",
           end: () =>
-            "+=" + Math.round(innerHeight * (compact.matches ? 1.07 : 1.38)),
+            "+=" + Math.round(innerHeight * (director.classList.contains("flow") ? .76 : 1.21)),
           scrub: 0.35,
           invalidateOnRefresh: true,
         },
       })
       .fromTo(
         stage.querySelector(".photo"),
-        { clipPath: "inset(12% 17% round 50%)" },
+        { clipPath: "inset(9% 14% round 48%)" },
         {
-          clipPath: "inset(0% 0% round 5%)",
+          clipPath: "inset(0% 0% round 8%)",
           duration: 1.45,
           ease: "power1.inOut",
         },
         0,
+      )
+      .from(
+        stage.querySelector(".portraitBadge"),
+        { y: 36, scale:.89, opacity:.1, duration:.54, ease:"power2.out" },
+        .76,
       )
       .from(
         stage.querySelector(".photo img"),
@@ -73,14 +138,19 @@ export function choreograph(motionAllowed) {
         0.85,
       );
 
+    const line=stage.querySelector(".credentials");
+    gsap.fromTo(line,{"--draw":0},{"--draw":1,ease:"none",scrollTrigger:{trigger:line,start:"top 90%",end:"bottom 56%",scrub:.25}});
     const track = journey.querySelector(".tourTrack");
     const nav = journey.querySelector(".tourNav");
+    const counter=journey.querySelector(".tourIndex");
     let currentStep = -1;
     const selectStep = (progress) => {
       nav.style.setProperty("--progress", progress);
       const step = Math.round(progress * 2);
+      panels.forEach((panel, i) => {panel.inert=journey.classList.contains("staged") && i!==step});
       if (step === currentStep) return;
       currentStep = step;
+      counter.textContent="0"+(step+1)+" / 03";
       buttons.forEach((button, i) =>
         button.setAttribute(
           "aria-current",
@@ -94,7 +164,7 @@ export function choreograph(motionAllowed) {
         trigger: journey,
         start: "top top",
         end: () => "+=" + Math.max(1, journey.offsetHeight - tour.offsetHeight),
-        scrub: 0.32,
+        scrub: 0.42,
         invalidateOnRefresh: true,
         onUpdate: ({ progress }) => selectStep(progress),
         onRefresh: ({ progress }) => selectStep(progress),
@@ -104,22 +174,22 @@ export function choreograph(motionAllowed) {
       track,
       {
         xPercent: () => (journey.classList.contains("staged") ? -100 : 0),
-        duration: 0.56,
-        ease: "power2.inOut",
+        duration: 0.68,
+        ease: "power1.inOut",
       },
-      0.22,
+      0.16,
     )
       .to(
         track,
         {
           xPercent: () => (journey.classList.contains("staged") ? -200 : 0),
-          duration: 0.56,
-          ease: "power2.inOut",
+          duration: 0.68,
+          ease: "power1.inOut",
         },
-        1.22,
+        1.16,
       )
-      .to({}, { duration: 0.22 }, 1.78);
-    journey.querySelectorAll(".tourImage img").forEach((img, i) => {
+      .to({}, { duration: 0.16 }, 1.84);
+    journey.querySelectorAll(".tourImage .facade").forEach((img, i) => {
       tl.fromTo(
         img,
         { scale: 1.12 },
@@ -142,7 +212,10 @@ export function choreograph(motionAllowed) {
       ),
     );
     return () => {
+      document.body.classList.remove("sectionMotion");
       controls.abort();
+      panels.forEach(panel=>{panel.inert=false});
+      counter.textContent="01 / 03";
       nav.style.removeProperty("--progress");
       buttons.forEach((btn) => btn.removeAttribute("aria-current"));
       ScrollTrigger.removeEventListener("refreshInit", fit);
@@ -153,13 +226,14 @@ export function choreograph(motionAllowed) {
   // Filter, accordion and font changes can move the start of a sequence.
   let request;
   const observer = new ResizeObserver(() => {
-    cancelAnimationFrame(request);
-    request = requestAnimationFrame(() => ScrollTrigger.refresh());
+    clearTimeout(request);
+    request = setTimeout(() => ScrollTrigger.refresh(), 85);
   });
   observer.observe(document.querySelector("main"));
   // An incoming deep link can resolve before the two stages have height.
   if (
     [
+      "#clinics", "#directions", "#appointments", "#articles", "#treatments", "#patient-care", "#about",
       "#smiles",
       "#planner",
       "#faq",
@@ -175,7 +249,7 @@ export function choreograph(motionAllowed) {
   }
   return () => {
     observer.disconnect();
-    cancelAnimationFrame(request);
+    clearTimeout(request);
     mm.revert();
   };
 }

@@ -1,5 +1,5 @@
 import { softwareArch } from "./softwareArch";
-import * as T from "/three.js";
+import T from "./threeRuntime";
 const { sin, cos, PI, abs, pow, max, min } = Math;
 const curve = (x, p) => Math.sign(x) * pow(abs(x), p);
 function surface(m, n, f) {

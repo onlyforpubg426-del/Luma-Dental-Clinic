@@ -1,6 +1,8 @@
+import {BranchTabs,useClinic} from "./Clinics";
 import { useState, useRef, useEffect, useImperativeHandle } from "react";
 import { care, profiles } from "../data/catalog";
 export default function Booking({ ref }) {
+  const {branch,clinic,slot,setSlot,service}=useClinic();
   const dialog = useRef(),
     heading = useRef(),
     reason = useRef();
@@ -9,12 +11,14 @@ export default function Booking({ ref }) {
   useImperativeHandle(ref, () => ({
     open(i, d) {
       const now = new Date();
+      if(i==null||i==="")i=service;
       set({
         id: care[i]
           ? i
           : ({ "Checkup or cleaning": 0, "Teeth straightening": 10 }[i] ?? ""),
         doc: d || "",
-        date: "",
+        date: slot?.date||"",
+        branch,
         time: "Morning",
         min: new Date(+now - now.getTimezoneOffset() * 60000)
           .toISOString()
@@ -33,12 +37,13 @@ export default function Booking({ ref }) {
     e.preventDefault();
     review(
       [
+        "Luma "+clinic.name+" (sample)",
         care[data.id]?.name || "Help me decide",
         profiles[data.doc]?.[0] || "No preference",
         new Date(data.date + "T12:00").toLocaleDateString("en-GB", {
           dateStyle: "full",
         }),
-        data.time,
+        slot?.time||data.time,
       ].join("\n"),
     );
     dialog.current.scrollTop = 0;
@@ -76,6 +81,7 @@ export default function Booking({ ref }) {
         details or reserve a time.
       </p>
       <form autoComplete="off" onSubmit={submit} hidden={!!summary}>
+        <BranchTabs label="Choose a clinic for this visit"/>
         <label>
           Reason for your visit
           <select
@@ -115,10 +121,10 @@ export default function Booking({ ref }) {
             required
             min={data.min}
             value={data.date || ""}
-            onChange={(e) => set({ ...data, date: e.target.value })}
+            onChange={(e) => {setSlot(null);set({ ...data, branch,date: e.target.value })}}
           />
         </label>
-        <fieldset>
+        {slot ? <p className="slotNotice">Sample time · {slot.time} <button className="text-link" type="button" onClick={()=>setSlot(null)}>Change</button></p> : <fieldset>
           <legend>Preferred time</legend>
           {["Morning", "Afternoon", "Either"].map((t) => (
             <label key={t}>
@@ -132,7 +138,7 @@ export default function Booking({ ref }) {
               <span>{t}</span>
             </label>
           ))}
-        </fieldset>
+        </fieldset>}
         <button className="pill primary">Review preferences</button>
       </form>
       <div className="review" hidden={!summary}>

@@ -14,6 +14,7 @@ Use Node.js and npm. The migration was built with Node 26.15.0. From a fresh sou
 | `npm test` | Check the static build, links, image references, headings, and 128 price calculations |
 | `npm run preview` | Serve the production build locally |
 | `npm run test:browser` | Exercise key flows and the registry example using headless Microsoft Edge |
+| `npm run test:explorer` | Check hero controls, keyboard search, comparisons, booking handoff, fee links and the smile reveal |
 | `npm run test:design` | Check motion, resizing, review expansion, clinician and fee links, and planner navigation |
 | `npm run test:audit` | Compare production layouts and accessibility with the sibling migration backup |
 | `./tests/visual.ps1` | Compare screenshot samples on Windows after the audit |
@@ -26,9 +27,10 @@ Use the preview server to review the build. The site uses root-relative URLs and
 - **Rendering.** src/server.jsx renders the selected page into the shared shell. scripts/render.js emits directory indexes. src/client.jsx loads the matching template and hydrates the rendered tree. Development uses client rendering. Keep initial markup deterministic. Read browser preferences, query strings and dates after mount or during an interaction.
 - **Content.** src/data/catalog.js holds treatment records, specialist assignments, groups and price ranges. The numbers are in thousands of PKR. Keep the treatment array order stable because historic query strings and illustrations use its indexes. Cross-check changes against src/pages/Home.jsx, Treatments.jsx, Team.jsx and src/components/Shared.jsx, which preserve their own editorial text and cards. Dentist biographies are in DentistProfile.jsx. Edit gallery stories in src/data/stories.js and estimates in src/data/estimates.js.
 - **Shared UI.** App.jsx coordinates the navigation, main area, footer and dialogs. Header.jsx handles the responsive catalog. Booking.jsx keeps preview data in memory. No details are sent. The site retains fictional profile, price and gallery disclosures.
-- **3D.** TreatmentPlanner.jsx shares selection state with the accessible chart. dentalArch.js loads near the planner and imports the original Three.js r170 module from public. Keep its license with it. Preserve cleanup of observers, render frames, materials, geometry and renderer.
+- **3D.** The hero uses the supplied 1207 × 1303 PNG as both poster and texture. Run `node scripts/sculpt.mjs` to rebuild the two-root mesh from the cross sections measured from that image. The hidden surfaces are artistic approximations. Molar.jsx controls drag, keyboard rotation, pause and rendering. iceModel.js shades the mesh. A separate model in dentalArch.js shares selection state with the planner chart. Both use the local Three.js r170 module. Keep its license with it.
 - **Motion.** features/hero.js and effects.js retain the original browser animation logic. lifecycle.js coordinates listener and observer cleanup. Check reduced motion, touch, video pause and keyboard behavior after edits.
-- **Styles.** Keep the five CSS files in public in their current cascade order. Local fonts, media and licenses live in public/assets. Do not edit generated files in dist.
+- **Treatment explorer.** The header search button and Ctrl or Cmd + K open the catalog on every page. Buttons with `data-explore` open a treatment by catalog index, or search when the value is empty. The comparison lives in memory and uses the same sample pricing and dentist assignments as the treatment pages.
+- **Styles.** Keep the CSS files in public in their current cascade order. Shared typography and colors live in light.css. The final layer in aurora.css covers the hero, treatment explorer, gallery controls and interactive accents. DM Sans and Instrument Serif italic were downloaded from Google Fonts and served locally. Local fonts, media and licenses live in public/assets. Do not edit generated files in dist.
 
 ## React Bits
 

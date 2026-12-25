@@ -66,8 +66,7 @@ header {
 .heroLabel {
   gap: 0.7rem;
   font:
-    550 clamp(0.7rem, 0.86vw, 0.99rem)/1.2 Inter,
-    sans-serif;
+    550 clamp(0.7rem, 0.86vw, 0.99rem)/1.2 var(--sans);
   text-transform: uppercase;
   letter-spacing: 0.13em;
   margin-bottom: clamp(1.5rem, 3.7svh, 3.6rem);
@@ -922,8 +921,7 @@ main #about {
 }
 .footGrid .footerGroup summary {
   font:
-    550 0.82rem/1.4 Inter,
-    sans-serif;
+    550 0.82rem/1.4 var(--sans);
   color: #c8e3ed;
   text-transform: uppercase;
   letter-spacing: 0.14em;
@@ -1792,8 +1790,7 @@ html:not([data-hydrated]) .rise,
   height: 2.2rem;
   border-radius: 50%;
   font:
-    550 0.82rem/1 Inter,
-    sans-serif;
+    550 0.82rem/1 var(--sans);
   letter-spacing: 0;
   color: var(--paper);
   background: var(--accent);
@@ -1844,7 +1841,7 @@ html:not([data-hydrated]) .rise,
   background: var(--ink);
   color: var(--paper);
 }
-.planGoals img {
+.planGoals .glassArt {
   width: clamp(2.5rem, 3.8vw, 4rem);
   height: auto;
   aspect-ratio: 1;
@@ -2117,7 +2114,7 @@ html:not([data-hydrated]) .rise,
     gap: 0.48rem;
     border-radius: 0.8rem;
   }
-  .planGoals img {
+  .planGoals .glassArt {
     width: clamp(2rem, 9.8vw, 2.75rem);
     border-radius: 0.55rem;
   }
@@ -2246,3 +2243,4 @@ html:not([data-hydrated]) .rise,
     contain-intrinsic-size: auto 100svh;
   }
 }
+
