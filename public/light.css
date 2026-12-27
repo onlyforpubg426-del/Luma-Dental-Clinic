@@ -38,9 +38,7 @@ body :is(h1, h2, h3, h4) {
   font-weight: 540;
   letter-spacing: -0.048em;
 }
-body main :is(h1, h2) em,
-body main .tour h2 em,
-body .signature p em {
+body main :is(h1, h2) em, body .signature p em {
   font-family: var(--italic);
   font-weight: 400;
   font-style: italic;
@@ -866,9 +864,6 @@ body main .iceIntro p {
 body main #about,
 body main .patients.editorial {
   background: linear-gradient(125deg, #f4faff, #e2f1ff);
-}
-body main .journey {
-  background: #fff;
 }
 body main .directions {
   background: linear-gradient(12deg, #e6f4ff, white 80%);

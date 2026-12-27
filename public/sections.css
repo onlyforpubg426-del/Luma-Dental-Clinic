@@ -253,22 +253,6 @@ body .patients .need h3 {
 
 /* Clinic tour and map */
 body main #clinics {background:linear-gradient(#f7fcff,white 20%)}
-#clinics .tour {
-  --local:#c0eaff;
-  background:radial-gradient(ellipse 42% 40% at 27% 53%,var(--local),transparent);
-  transition:background-color .5s;
-}
-#clinics .tour:has(.tourNav button:nth-child(2)[aria-current=step]) {--local:#c7f5eb}
-#clinics .tour:has(.tourNav button:nth-child(3)[aria-current=step]) {--local:#d5dcff}
-#clinics .tourIndex {font-size:1rem;color:var(--quiet);letter-spacing:.025em}
-#clinics .tourTop a,.tourGuide {color:var(--accent)}
-#clinics .tourTrack article h3 {color:var(--branch)}
-.tour .tourImage {border-radius:var(--curve);border:1px solid #fff}
-.tour .tourImage>span {backdrop-filter:blur(12px);background:#ffffffc7}
-.tour .tourTrack .branchAction {background:var(--branch);box-shadow:0 6px 15px #13396415;transition:background .3s}
-.tour .tourTrack .branchAction:hover {background:var(--ink)}
-#clinics .tourNav button {font-weight:530;transition:color .24s}
-#clinics .tourNav button[aria-current=step] {font-weight:700}
 body main #directions {background:linear-gradient(white,#eff9ff 45%,#e8f5ff)}
 #directions .sampleMap {
   box-shadow:0 0 0 7px #fff,var(--lift);
@@ -590,3 +574,82 @@ body:not(.inside) .studioFooter {
   .floatVisit:hover,.backTop:hover {scale:1.08}
 }
 
+
+/* Clinic tour: vertical scroll carries the cards sideways. */
+body main .journey{background:var(--pool);color:var(--ink)}
+.tour{padding:var(--space) 0}
+.tourTop{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.25rem 3rem;padding-inline:var(--gutter)}
+.tourTitle{margin-right:auto}
+#clinics .tourTop h2{margin:0;font-family:var(--serif);font-weight:395;font-size:clamp(2.3rem,4.4vw,4.8rem);letter-spacing:-.05em;line-height:1.02}
+#clinics .tourTop h2 em{display:block}
+.tourTitle p{margin:.8rem 0 0;color:var(--quiet);max-width:42ch}
+.tourIndex{font-variant-numeric:tabular-nums;color:var(--quiet)}
+.tourIndex b{display:block;font-weight:450;font-size:clamp(2.4rem,4vw,4rem);line-height:1;color:var(--ink)}
+.tourRoute{background:#fff;border:1px solid var(--line);border-radius:1.25rem;padding:.8rem 1.1rem;text-align:center;width:min(27rem,100%);box-sizing:border-box}
+.tourRoute small{display:block;font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;color:var(--quiet)}
+.tourRoute>a{display:inline-block;margin-top:.35rem;font-size:.84rem;color:var(--accent)}
+.tourNav{--node:5.2rem;--progress:0;position:relative;display:grid;grid-template-columns:var(--node) 1fr var(--node) 1fr var(--node);align-items:start;margin-bottom:.35rem}
+.tourNav:before,.tourNav:after{content:"";position:absolute;top:21px;height:2px;left:calc(var(--node)/2);width:calc(100% - var(--node));background:var(--line)}
+.tourNav:after{background:var(--accent);transform-origin:left;transform:scaleX(var(--progress))}
+.tourNav button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:.35rem;background:none;border:0;padding:15px 0 0;min-height:44px;font:inherit;font-size:.78rem;color:var(--quiet);cursor:pointer}
+.tourNav button i{width:13px;height:13px;border-radius:4px;background:#abc7de;box-shadow:0 0 0 5px #fff;transition:background .3s}
+.tourNav button[aria-current=step]{color:var(--ink);font-weight:700}
+.tourNav button[aria-current=step] i{background:var(--accent)}
+.tourLeg{white-space:nowrap;font-size:.72rem;color:var(--accent);padding-top:2px}
+.tourMarker{position:absolute;z-index:2;top:9px;left:calc(var(--node)/2 - 13px + (100% - var(--node))*var(--progress));width:24px;height:24px;border:1.5px solid var(--accent);border-radius:50%;pointer-events:none}
+.tourTrack{display:grid;gap:1.5rem;padding:1.5rem var(--gutter) 0}
+.tourTrack article{display:grid;grid-template-columns:1.4fr 1fr;background:#fff;border:1px solid var(--line);border-radius:1.5rem;padding:.8rem;gap:.8rem;box-sizing:border-box;box-shadow:0 14px 34px #13396410}
+.tourTrack .tourImage{min-height:17rem;height:100%;overflow:hidden;border-radius:1rem}
+.tourTrack .facade{position:absolute;inset:0}
+.tourInfo{position:relative;display:flex;flex-direction:column;justify-content:center;padding:1rem clamp(.5rem,2vw,2rem);min-width:0}
+.tourNumber{position:absolute;top:.2rem;right:.6rem;font-size:clamp(2.6rem,5vw,4.6rem);line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--branch);opacity:.28}
+#clinics .tourInfo h3{margin:2.6rem 0 .3rem;font-family:var(--serif);font-style:normal;font-weight:400;font-size:clamp(1.8rem,2.7vw,3rem);letter-spacing:-.04em;line-height:1.05;color:var(--branch)}
+.tourInfo p{margin:.3rem 0;line-height:1.5;font-size:1rem}
+.tourRating{color:#9a5b00;font-weight:600}
+.tourRating span,.tourAccess{color:var(--quiet);font-weight:400}
+.tourActions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.4rem}
+.tourActions>*{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 1.1rem;border-radius:3rem;border:1px solid var(--line);background:#fff;font:inherit;font-size:.9rem;color:var(--ink);cursor:pointer}
+.tourActions .tourBook{background:var(--branch);border-color:var(--branch);color:#fff}
+.journey:not(.staged) :is(.tourRoute,.tourIndex){display:none}
+.journey.staged .tour{position:sticky;top:0;height:100vh;height:100svh;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(.8rem,3vh,2rem);padding:max(calc(var(--bar) + 1rem),9svh) 0 4svh;overflow:hidden}
+.staged .tourWindow{flex:1;min-height:0;overflow:clip}
+.staged .tourTrack{display:flex;width:max-content;height:100%;padding-block:0;box-sizing:border-box}
+.staged .tourTrack article{flex:none;width:min(72rem,74vw);height:100%;max-height:34rem;min-height:0;overflow:clip}
+.staged .tourTrack .tourImage{min-height:0}
+#clinics.staged .tourTop h2{font-size:min(4.6vw,8vh)}
+@media(max-width:980px){
+ .tourTrack article{grid-template-columns:1fr}
+ .tourTitle{width:100%}
+ .journey.staged .tour{gap:.7rem;padding:calc(var(--head) + .6rem) 0 .7rem}
+ .staged .tourTop{gap:.4rem .8rem;align-items:center}
+ .staged .tourTitle{width:auto;flex:1}
+ .staged :is(.tourTitle p,.tourTitle .eyeline){display:none}
+ #clinics.staged .tourTop h2{font-size:clamp(1.45rem,6vw,3rem)}
+ .staged .tourIndex{white-space:nowrap}
+ .staged .tourIndex b{display:inline;font-size:1.5rem}
+ .staged .tourRoute{width:100%;padding:.35rem .6rem}
+ .staged .tourRoute small{display:none}
+ .staged .tourRoute>a{margin-top:0;font-size:.76rem}
+ .staged .tourTrack{gap:.8rem}
+ .staged .tourTrack article{width:84vw;max-height:none;grid-template-rows:minmax(0,1fr) auto;gap:.4rem;padding:.55rem}
+ .staged .tourInfo{padding:.2rem .4rem}
+ #clinics.staged .tourInfo h3{margin:0 0 .15rem;font-size:clamp(1.4rem,6vw,2.4rem)}
+ .staged .tourInfo p{margin:.1rem 0;font-size:.86rem}
+ .staged .tourAccess span{display:none}
+ .staged .tourNumber{font-size:2.2rem}
+ .staged .tourActions{margin-top:.5rem;gap:.35rem}
+ .staged .tourActions>*{padding:0 .75rem;font-size:.8rem}
+}
+/* Short or narrow desktop windows: tighten so the cards still fit. */
+@media(min-width:981px) and (max-height:820px),(min-width:981px) and (max-width:1200px){
+ .journey.staged .tour{gap:.8rem;padding-top:calc(var(--bar) + .8rem);padding-bottom:1rem}
+ .staged :is(.tourTitle p,.tourRoute small,.tourAccess span){display:none}
+ #clinics.staged .tourTop h2{font-size:min(3.6vw,6.4vh)}
+ .staged .tourTop{gap:1rem 1.5rem;flex-wrap:nowrap}
+ .staged .tourRoute{width:22rem;flex:none}
+ .staged .tourTrack article{width:min(72rem,82vw)}
+ .staged .tourInfo{padding-block:.2rem}
+ #clinics.staged .tourInfo h3{margin:.3rem 0}
+ .staged .tourInfo p{margin:.15rem 0;font-size:.92rem}
+ .staged .tourActions{margin-top:.6rem}
+}

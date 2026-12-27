@@ -815,9 +815,6 @@ body .iceIntro .explore {
   .sampleMap:hover svg path[stroke-dasharray] {
     animation: drawRoute 4s linear infinite;
   }
-  .tourTrack article:not([inert]) .clouds {
-    animation: driftCloud 10s ease-in-out alternate infinite;
-  }
   .tourImage:hover .clouds {
     animation-play-state: paused;
   }

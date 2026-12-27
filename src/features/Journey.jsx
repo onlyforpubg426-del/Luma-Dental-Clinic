@@ -1,24 +1,43 @@
+import {Fragment} from "react";
 import {clinics,BranchTabs,Contacts,useClinic} from "./Clinics";
 import Illustration from "./ClinicIllustration";
+const legs=["2.4 km","3.1 km"];
 export default function Journey(){
  const {branch,choose,clinic}=useClinic();
  return <>
  <section className="journey" id="clinics" aria-labelledby="journey-title">
  <div className="tour">
-  <div className="tourTop"><div><div className="eyeline">Sample locations</div><h2 id="journey-title">Our three <em>clinics.</em></h2></div>
-   <span className="tourIndex">01 / 03</span><a href="#directions">Skip to map ↓</a>
+  <div className="tourTop">
+   <div className="tourTitle"><div className="eyeline">Sample locations</div><h2 id="journey-title">Our three clinics, <em>find yours.</em></h2>
+    <p>Scroll to visit each one. Pick the clinic that suits you best.</p>
+   </div>
+   <span className="tourIndex" aria-hidden="true"><b>01</b> / 03</span>
+   <div className="tourRoute">
+    <div className="tourNav">{clinics.map((c,i)=><Fragment key={c.name}>
+     {i>0&&<span className="tourLeg">{legs[i-1]}</span>}
+     <button type="button" aria-controls={"moment-"+i}><i aria-hidden="true"/>{c.name}</button>
+    </Fragment>)}<span className="tourMarker" aria-hidden="true"/></div>
+    <small>Sample distances</small>
+    <a href="#directions">Skip to map ↓</a>
+   </div>
   </div>
-  <div className="tourNav">{clinics.map((c,i)=><button key={c.name} type="button" aria-controls={"moment-"+i}><span>0{i+1}</span> {c.name}</button>)}</div>
   <div className="tourWindow"><div className="tourTrack">
    {clinics.map((c,i)=><article id={"moment-"+i} key={c.name} style={{"--branch":c.color}}>
     <Illustration index={i}/>
-    <div><small>0{i+1} / 03 · Sample branch</small><h3>Luma {c.name}</h3>
-    <p>{c.address} · {c.hours}</p>
-    <a className="branchAction" href="#directions" onClick={()=>choose(i)}>{branch===i?"View selected clinic":"Choose this clinic"} ↘</a>
+    <div className="tourInfo">
+     <span className="tourNumber" aria-hidden="true">0{i+1}</span>
+     <h3>Luma {c.name}</h3>
+     <p className="tourRating">★ {c.rating} <span>· {c.count} sample reviews</span></p>
+     <p className="tourAddress">{c.address}</p>
+     <p className="tourAccess">{c.hours}<span> · {c.access}</span></p>
+     <div className="tourActions">
+      <button type="button" className="tourBook" data-book="" onClick={()=>choose(i)}>Preview visit</button>
+      <a href="#directions" onClick={()=>choose(i)}>Directions</a>
+      <a href="/visit/first-visit/">First visit</a>
+     </div>
     </div>
    </article>)}
   </div></div>
-  <a className="tourGuide" href="/visit/first-visit/">First visit guide ↗</a>
  </div>
  </section>
  <section id="directions" className="directions">

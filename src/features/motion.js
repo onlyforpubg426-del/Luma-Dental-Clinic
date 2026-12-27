@@ -21,7 +21,7 @@ function animateSections() {
   enter("#specialists .track", ".profileTile:nth-child(-n+2)", 48);
   enter("#patient-care .sectionRow", ":scope > *");
   enter("#patient-care .track", ".need:nth-child(-n+3)", 48);
-  enter("#clinics", ".tourTop, .tourNav", 26);
+  enter("#clinics", ".tourTop", 26);
   enter("#directions", ":scope > div:first-child, .sampleMap");
   enter("#smiles", ":scope > .rise, .casebar");
   enter("#smiles .showcase", ":scope > div:first-child", 30);
@@ -76,6 +76,9 @@ export function choreograph(motionAllowed) {
     const tour = journey.querySelector(".tour");
     const compact = matchMedia("(max-width: 980px)");
     const panels = [...journey.querySelectorAll("article")];
+    const track = journey.querySelector(".tourTrack");
+    const travel = () => Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
+    const hold = .08;
     function fit() {
       director.classList.add("staged");
       journey.classList.add("staged");
@@ -85,6 +88,7 @@ export function choreograph(motionAllowed) {
         "flow",
         compact.matches || stage.scrollHeight > innerHeight + 2,
       );
+      journey.style.height = "";
       const windowBox = tour.querySelector(".tourWindow");
       const fits =
         tour.scrollHeight <= tour.clientHeight + 2 &&
@@ -92,6 +96,8 @@ export function choreograph(motionAllowed) {
           (panel) => panel.scrollHeight <= windowBox.clientHeight + 2,
         );
       journey.classList.toggle("staged", fits);
+      // Scroll distance follows the width the cards have to travel.
+      if (fits) journey.style.height = Math.round(innerHeight * .3 + tour.offsetHeight + travel() * 1.1) + "px";
     }
     fit();
     animateSections();
@@ -140,22 +146,18 @@ export function choreograph(motionAllowed) {
 
     const line=stage.querySelector(".credentials");
     gsap.fromTo(line,{"--draw":0},{"--draw":1,ease:"none",scrollTrigger:{trigger:line,start:"top 90%",end:"bottom 56%",scrub:.25}});
-    const track = journey.querySelector(".tourTrack");
     const nav = journey.querySelector(".tourNav");
-    const counter=journey.querySelector(".tourIndex");
+    const counter=journey.querySelector(".tourIndex b");
     let currentStep = -1;
     const selectStep = (progress) => {
-      nav.style.setProperty("--progress", progress);
-      const step = Math.round(progress * 2);
-      panels.forEach((panel, i) => {panel.inert=journey.classList.contains("staged") && i!==step});
+      const moved = gsap.utils.clamp(0, 1, progress * (1 + hold * 2) - hold);
+      nav.style.setProperty("--progress", moved);
+      const step = Math.round(moved * 2);
       if (step === currentStep) return;
       currentStep = step;
-      counter.textContent="0"+(step+1)+" / 03";
+      counter.textContent="0"+(step+1);
       buttons.forEach((button, i) =>
-        button.setAttribute(
-          "aria-current",
-          i === step ? "step" : "false",
-        ),
+        button.setAttribute("aria-current", i === step ? "step" : "false"),
       );
     };
     selectStep(0);
@@ -170,52 +172,31 @@ export function choreograph(motionAllowed) {
         onRefresh: ({ progress }) => selectStep(progress),
       },
     });
-    tl.to(
-      track,
-      {
-        xPercent: () => (journey.classList.contains("staged") ? -100 : 0),
-        duration: 0.68,
-        ease: "power1.inOut",
-      },
-      0.16,
-    )
-      .to(
-        track,
-        {
-          xPercent: () => (journey.classList.contains("staged") ? -200 : 0),
-          duration: 0.68,
-          ease: "power1.inOut",
-        },
-        1.16,
-      )
-      .to({}, { duration: 0.16 }, 1.84);
-    journey.querySelectorAll(".tourImage .facade").forEach((img, i) => {
-      tl.fromTo(
-        img,
-        { scale: 1.12 },
-        { scale: 1, ease: "none", duration: 0.76 },
-        Math.max(0, i - 0.4),
-      );
-    });
+    // The cards move evenly with the scroll, with a short rest at both ends.
+    tl.to(track, { x: () => (journey.classList.contains("staged") ? -travel() : 0), duration: 1, ease: "none" }, hold)
+      .to({}, { duration: hold }, 1 + hold);
+    const goTo = (i) => {
+      const { start, end } = tl.scrollTrigger;
+      window.scrollTo({
+        top: start + (end - start) * ((hold + i / 2) / (1 + hold * 2)),
+        behavior: "smooth",
+      });
+    };
     const controls = new AbortController();
     buttons.forEach((btn, i) =>
-      btn.addEventListener(
-        "click",
-        () => {
-          const { start, end } = tl.scrollTrigger;
-          window.scrollTo({
-            top: start + (end - start) * [0.04, 0.5, 0.96][i],
-            behavior: "smooth",
-          });
-        },
-        { signal: controls.signal },
-      ),
+      btn.addEventListener("click", () => goTo(i), { signal: controls.signal }),
+    );
+    // Keyboard focus brings an off-screen card into view.
+    panels.forEach((panel, i) =>
+      panel.addEventListener("focusin", (event) => {
+        if (journey.classList.contains("staged") && i !== currentStep && event.target.matches(":focus-visible")) goTo(i);
+      }, { signal: controls.signal }),
     );
     return () => {
       document.body.classList.remove("sectionMotion");
       controls.abort();
-      panels.forEach(panel=>{panel.inert=false});
-      counter.textContent="01 / 03";
+      counter.textContent="01";
+      journey.style.height = "";
       nav.style.removeProperty("--progress");
       buttons.forEach((btn) => btn.removeAttribute("aria-current"));
       ScrollTrigger.removeEventListener("refreshInit", fit);
