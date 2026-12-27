@@ -79,6 +79,12 @@ export function choreograph(motionAllowed) {
     const track = journey.querySelector(".tourTrack");
     const travel = () => Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
     const hold = .08;
+    // Measure the columns only: the decorative rings reach past the section.
+    const contentHeight = (el) => {
+      const { paddingTop, paddingBottom } = getComputedStyle(el);
+      return parseFloat(paddingTop) + parseFloat(paddingBottom) +
+        Math.max(el.querySelector(".portrait").offsetHeight, el.querySelector(".story").offsetHeight);
+    };
     function fit() {
       director.classList.add("staged");
       journey.classList.add("staged");
@@ -86,7 +92,7 @@ export function choreograph(motionAllowed) {
       if (!compact.matches) director.classList.remove("flow");
       director.classList.toggle(
         "flow",
-        compact.matches || stage.scrollHeight > innerHeight + 2,
+        compact.matches || contentHeight(stage) > innerHeight + 2,
       );
       journey.style.height = "";
       const windowBox = tour.querySelector(".tourWindow");
@@ -137,15 +143,30 @@ export function choreograph(motionAllowed) {
         stage.querySelectorAll("h2 > *"),
         { y: 24, opacity: 0.6, stagger: 0.12, duration: 0.58 },
         0.12,
-      )
-      .from(
-        stage.querySelectorAll(".credentials div"),
-        { opacity: 0.42, y: 14, stagger: 0.13, duration: 0.45 },
-        0.85,
       );
 
-    const line=stage.querySelector(".credentials");
-    gsap.fromTo(line,{"--draw":0},{"--draw":1,ease:"none",scrollTrigger:{trigger:line,start:"top 90%",end:"bottom 56%",scrub:.25}});
+    // While the portrait holds, a line draws across the qualifications and
+    // lights them in turn, followed by the practical details.
+    const line = stage.querySelector(".credentials");
+    const facts = stage.querySelector(".careFacts");
+    const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
+    const flowing = () => director.classList.contains("flow");
+    const steps = gsap.timeline({
+      scrollTrigger: {
+        trigger: director,
+        start: () => Math.round(flowing() ? pageTop(line) - innerHeight * .85 : pageTop(director) - innerHeight * .12),
+        end: () => Math.round(flowing() ? pageTop(facts) + facts.offsetHeight - innerHeight * .6 : pageTop(director) + director.offsetHeight - innerHeight * 1.12),
+        scrub: .3,
+        invalidateOnRefresh: true,
+      },
+    });
+    steps.fromTo(line, { "--draw": 0 }, { "--draw": 1, duration: 3, ease: "none" }, 0);
+    line.querySelectorAll(":scope > div").forEach((item, i) => {
+      steps.fromTo(item, { opacity: .25 }, { opacity: 1, duration: .5 }, i + .2);
+    });
+    facts.querySelectorAll(":scope > div").forEach((item, i) => {
+      steps.fromTo(item, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .55 }, 3.2 + i * .65);
+    });
     const nav = journey.querySelector(".tourNav");
     const counter=journey.querySelector(".tourIndex b");
     let currentStep = -1;

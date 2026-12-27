@@ -45,17 +45,23 @@ export function Director() {
           </p>
           <dl className="credentials">
             <div>
-              <dt>Qualifications</dt>
-              <dd>BDS, MDS</dd>
+              <dt>BDS</dt>
+              <dd><strong>Dental surgery</strong>Sample degree</dd>
             </div>
             <div>
-              <dt>Clinical focus</dt>
-              <dd>Crowns and bridges</dd>
+              <dt>MDS</dt>
+              <dd><strong>Restorative dentistry</strong>Sample degree</dd>
             </div>
             <div>
-              <dt>Care options</dt>
-              <dd>7 treatments</dd>
+              <dt>7</dt>
+              <dd><strong>Care options</strong>Treatments offered</dd>
             </div>
+          </dl>
+          <dl className="careFacts">
+            <div><dt>Clinical focus</dt><dd>Crowns and bridges</dd></div>
+            <div><dt>In the chair</dt><dd>Each step explained first</dd></div>
+            <div><dt>Sees patients at</dt><dd>Luma Harbour</dd></div>
+            <div><dt>Languages</dt><dd>English and Urdu</dd></div>
           </dl>
           <div className="pair">
             <button className="pill primary" data-book="7" data-doc="3">
