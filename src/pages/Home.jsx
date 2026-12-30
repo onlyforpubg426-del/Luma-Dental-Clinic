@@ -2,7 +2,7 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import Finder from "../features/Finder";
 import Journey from "../features/Journey";
 import { Specialists, Patients } from "../components/Shared";
-import TreatmentPlanner from "../features/TreatmentPlanner";
+import TreatmentPlanner, { PlannerHeading } from "../features/TreatmentPlanner";
 import Gallery from "../features/Gallery";
 import Hero from "../features/Molar";
 import {Reviews, Articles, Guides} from "../features/Insights";
@@ -87,13 +87,7 @@ export function PlannerSection({ planner, returnToFinder }) {
   return (
     <>
       <section className="studio" id="planner" tabIndex="-1">
-        <Current flip />
-        <div className="rise">
-          <small className="label">Interactive planner</small>
-          <h2>
-            Plan your <em>treatment.</em>
-          </h2>
-        </div>
+        <PlannerHeading />
         <TreatmentPlanner ref={planner} />
         <button className="returnToFinder" onClick={returnToFinder}>
           ↑ Back to treatment finder

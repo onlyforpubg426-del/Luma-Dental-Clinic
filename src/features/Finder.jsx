@@ -1,11 +1,13 @@
 import TreatmentArt from "../components/TreatmentArt";
+import TreatmentStage from "./TreatmentStage";
+import { motionAllowed, reducedMotion } from "./motionPolicy";
 import { useEffect, useRef, useState } from "react";
 import { care, groups, profiles } from "../data/catalog";
 function StudioNumbers() {
   const root = useRef();
   const [Counter, load] = useState(null);
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: no-preference)");
+    const motion = motionAllowed();
     let active = true;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -80,9 +82,11 @@ export default function Finder({ onPlan }) {
       if (i >= 0) {
         select(i);
         expand(null);
-        requestAnimationFrame(() =>
-          tabs.current?.scrollIntoView({ block: "start" }),
-        );
+        requestAnimationFrame(() => {
+          if (location.hash !== "#" + panelId(i) || !tabs.current) return;
+          tabs.current.scrollIntoView({ block: "start", behavior: "instant" });
+          tabs.current.children[i].focus({ preventScroll: true });
+        });
       }
     }
     follow();
@@ -143,124 +147,130 @@ export default function Finder({ onPlan }) {
           </button>
         ))}
       </div>
-      {categories.map((title, i) => {
-        const ids =
-          i === 0
-            ? featured
-            : care.flatMap((s, id) => (s.g === i - 1 ? [id] : []));
-        return (
-          <div
-            key={title}
-            className="serviceGrid"
-            role="tabpanel"
-            aria-labelledby={"tab-" + panelId(i)}
-            id={panelId(i)}
-            hidden={active !== i}
-            onKeyDown={(e) => {
-              if (e.key === "Escape" && open !== null) close();
-            }}
-          >
-            {ids.map((id, j) => {
-              const s = care[id],
-                shown = active === i && open === id;
-              return (
-                <div className="serviceCell" key={s.slug}>
-                  <button
-                    className="serviceTile"
-                    data-group={groups[s.g].replace(" dentistry", "")}
-                    onPointerMove={(e) => {
-                      if (
-                        e.pointerType !== "mouse" ||
-                        matchMedia("(prefers-reduced-motion: reduce)").matches
-                      )
-                        return;
-                      const card = e.currentTarget;
-                      const box = card.getBoundingClientRect();
-                      card.style.setProperty(
-                        "--spot-x",
-                        e.clientX - box.left + "px",
-                      );
-                      card.style.setProperty(
-                        "--spot-y",
-                        e.clientY - box.top + "px",
-                      );
-                    }}
-                    style={{ "--delay": (j % 3) * 72 + "ms" }}
-                    ref={(node) => {
-                      if (active === i) cards.current[id] = node;
-                    }}
-                    aria-expanded={shown}
-                    onClick={() => expand(shown ? null : id)}
-                  >
-                    <div className="artSlot">
-                      <TreatmentArt id={id} />
-                    </div>
-                    <span>
-                      {s.name}
-                      <svg aria-hidden="true" viewBox="0 0 24 24">
-                        <path d="M5 12h14M12 5v14" />
-                      </svg>
-                    </span>
-                  </button>
-                  <div
-                    hidden={!shown}
-                    ref={shown ? panel : null}
-                    className="serviceDetails"
-                    style={{
-                      "--row3": Math.floor(j / 3) + 2,
-                      "--row2": Math.floor(j / 2) + 2,
-                      "--row1": j + 2,
-                    }}
-                  >
-                    <div>
-                      <h3>{s.name}</h3>
-                      <p>{s.intro}</p>
-                      <strong>
-                        Sample fee · PKR {(s.lo * 1000).toLocaleString("en-US")}{" "}
-                        – {(s.hi * 1000).toLocaleString("en-US")} per{" "}
-                        {s.unit.toLowerCase()}
-                      </strong>
-                    </div>
-                    <div className="serviceActions">
-                      <button
-                        className="pill primary"
-                        onClick={() => onPlan(id, cards.current[id])}
-                      >
-                        Estimate cost
-                      </button>
-                      <a
-                        href={"/team/?service=" + id}
-                        title={[...s.team]
-                          .map((d) => profiles[d][0])
-                          .join(", ")}
-                      >
-                        Matching dentists ↗
-                      </a>
-                      <a href={"/treatments/" + s.slug + "/"}>Full details ↗</a>
-                      <button
-                        className="text-link"
-                        data-explore={id}
-                        aria-haspopup="dialog"
-                      >
-                        Compare
-                      </button>
-                    </div>
+      <div className="treatmentSequence">
+        <TreatmentStage selected={open} group={active} />
+        {categories.map((title, i) => {
+          const ids =
+            i === 0
+              ? featured
+              : care.flatMap((s, id) => (s.g === i - 1 ? [id] : []));
+          return (
+            <div
+              key={title}
+              className="serviceGrid"
+              role="tabpanel"
+              aria-labelledby={"tab-" + panelId(i)}
+              id={panelId(i)}
+              hidden={active !== i}
+              onKeyDown={(e) => {
+                if (e.key === "Escape" && open !== null) close();
+              }}
+            >
+              {ids.map((id, j) => {
+                const s = care[id],
+                  shown = active === i && open === id;
+                return (
+                  <div className="serviceCell" key={s.slug}>
                     <button
-                      className="close"
-                      aria-label={"Close " + s.name + " details"}
-                      onClick={close}
+                      className="serviceTile"
+                      data-group={groups[s.g].replace(" dentistry", "")}
+                      onPointerMove={(e) => {
+                        if (
+                          e.pointerType !== "mouse" ||
+                          reducedMotion().matches
+                        )
+                          return;
+                        const card = e.currentTarget;
+                        const box = card.getBoundingClientRect();
+                        card.style.setProperty(
+                          "--spot-x",
+                          e.clientX - box.left + "px",
+                        );
+                        card.style.setProperty(
+                          "--spot-y",
+                          e.clientY - box.top + "px",
+                        );
+                      }}
+                      style={{ "--delay": (j % 3) * 72 + "ms" }}
+                      ref={(node) => {
+                        if (active === i) cards.current[id] = node;
+                      }}
+                      aria-expanded={shown}
+                      onClick={() => expand(shown ? null : id)}
                     >
-                      <svg>
-                        <use href="#close" />
-                      </svg>
+                      <div className="artSlot">
+                        <TreatmentArt id={id} />
+                      </div>
+                      <span>
+                        {s.name}
+                        <svg aria-hidden="true" viewBox="0 0 24 24">
+                          <path d="M5 12h14M12 5v14" />
+                        </svg>
+                      </span>
                     </button>
+                    <div
+                      hidden={!shown}
+                      ref={shown ? panel : null}
+                      className="serviceDetails"
+                      style={{
+                        "--row3": Math.floor(j / 3) + 2,
+                        "--row2": Math.floor(j / 2) + 2,
+                        "--row1": j + 2,
+                      }}
+                    >
+                      <div>
+                        <h3>{s.name}</h3>
+                        <p>{s.intro}</p>
+                        <strong>
+                          Sample fee · PKR{" "}
+                          {(s.lo * 1000).toLocaleString("en-US")} –{" "}
+                          {(s.hi * 1000).toLocaleString("en-US")} per{" "}
+                          {s.unit.toLowerCase()}
+                        </strong>
+                      </div>
+                      <div className="serviceActions">
+                        <button
+                          className="pill primary"
+                          onClick={() => onPlan(id, cards.current[id])}
+                        >
+                          Estimate cost
+                        </button>
+                        <a
+                          href={"/team/?service=" + id}
+                          title={[...s.team]
+                            .map((d) => profiles[d][0])
+                            .join(", ")}
+                        >
+                          Matching dentists ↗
+                        </a>
+                        <a href={"/treatments/" + s.slug + "/"}>
+                          Full details ↗
+                        </a>
+                        <button
+                          className="text-link"
+                          data-explore={id}
+                          aria-haspopup="dialog"
+                        >
+                          Compare
+                        </button>
+                      </div>
+                      <button
+                        className="close"
+                        aria-label={"Close " + s.name + " details"}
+                        onClick={close}
+                      >
+                        <svg>
+                          <use href="#close" />
+                        </svg>
+                      </button>
+                    </div>
                   </div>
-                </div>
-              );
-            })}
-          </div>
-        );
-      })}
+                );
+              })}
+            </div>
+          );
+        })}
+      </div>
       <a className="moreLink" href="/treatments/">
         All {care.length} treatments ↗
       </a>

@@ -1,5 +1,4 @@
-import TreatmentArt from "../components/TreatmentArt";
-import {BranchTabs,Contacts,useClinic} from "./Clinics";
+import { BranchTabs, Contacts, useClinic } from "./Clinics";
 import { useState, useEffect, useImperativeHandle, useRef } from "react";
 import { care, profiles } from "../data/catalog";
 import { demo } from "../data/estimates";
@@ -12,7 +11,82 @@ const goals = [
   "Tooth removal",
   "Family care",
 ];
-const art = [0, 3, 6, 11, 13, 14];
+
+export function PlannerHeading() {
+  return (
+    <div className="rise plannerHeading">
+      <div>
+        <small>Treatment planner</small>
+        <h2>Plan your dental treatment</h2>
+      </div>
+      <p>
+        Choose a goal, treatment and clinic to preview your timeline, dentists
+        and estimated cost.
+      </p>
+    </div>
+  );
+}
+
+function PlanMetrics({ level, duration }) {
+  const score = { Low: 25, Moderate: 58, High: 88 }[level];
+  const [range, unit] = duration.split(" ");
+  const values = range.split("–").map(Number);
+  const low = values[0],
+    high = values.at(-1);
+  const limit = {
+    mo: high > 12 ? 24 : 12,
+    min: 60,
+    hour: 2,
+    visit: 6,
+    visits: 6,
+  }[unit];
+  return (
+    <div className="planMetrics">
+      <div>
+        <b>Complexity</b>
+        <div className="complexityDial">
+          <svg aria-hidden="true" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="17" />
+            <circle
+              cx="20"
+              cy="20"
+              r="17"
+              pathLength="100"
+              strokeDasharray="100"
+              strokeDashoffset={100 - score}
+            />
+          </svg>
+          <strong>{score}%</strong>
+        </div>
+        <span className="level">{level}</span>
+      </div>
+      <div>
+        <b>Time</b>
+        <strong>{duration.replace("mo", "months").replace("–", " to ")}</strong>
+        <div className="timeScale" aria-hidden="true">
+          {Array.from({ length: 12 }, (_, i) => (
+            <i
+              key={i}
+              className={
+                (i * limit) / 12 < low
+                  ? "minimum"
+                  : (i * limit) / 12 < high
+                    ? "maximum"
+                    : ""
+              }
+            />
+          ))}
+        </div>
+        <div className="ticks" aria-hidden="true">
+          <span>0</span>
+          <span>{limit / 2}</span>
+          <span>{limit}</span>
+        </div>
+        <small>Sample timeline</small>
+      </div>
+    </div>
+  );
+}
 const money = (value) => value.toLocaleString("en-US");
 function StepTitle({ number, children }) {
   return (
@@ -48,7 +122,7 @@ const label = (n) =>
   " " +
   toothName(n);
 export default function TreatmentPlanner({ ref }) {
-  const {clinic,setService}=useClinic();
+  const { clinic, setService } = useClinic();
   const [id, method] = useState(6),
     [extra, consult] = useState(false),
     [selected, set] = useState(new Set([11])),
@@ -96,7 +170,10 @@ export default function TreatmentPlanner({ ref }) {
   }));
   useEffect(() => {
     const service = new URLSearchParams(location.search).get("service");
-    if (service && care[service]?.slug) {method(Number(service));setService(Number(service))}
+    if (service && care[service]?.slug) {
+      method(Number(service));
+      setService(Number(service));
+    }
   }, [setService]);
   useEffect(() => {
     const controller = new AbortController();
@@ -144,7 +221,7 @@ export default function TreatmentPlanner({ ref }) {
     <div className="planner">
       <div className="choices">
         <div className="planHead">
-          <StepTitle number="01">Choose your care</StepTitle>
+          <StepTitle number="01">Your goal</StepTitle>
           <button
             className="reset"
             onClick={() => {
@@ -168,15 +245,34 @@ export default function TreatmentPlanner({ ref }) {
                 if (i !== s.g) change(care.findIndex((a) => a.g === i));
               }}
             >
-              <TreatmentArt id={art[i]} />
               <span>{g}</span>
             </button>
           ))}
         </div>
         <div className="planMethod">
-          <label htmlFor="method">Treatment</label>
+          <StepTitle number="02">Preferred method</StepTitle>
+          <div
+            className="methodOptions"
+            role="group"
+            aria-label="Preferred method"
+          >
+            {care.map(
+              (item, i) =>
+                item.g === s.g && (
+                  <button
+                    type="button"
+                    key={i}
+                    aria-pressed={i === id}
+                    onClick={() => change(i)}
+                  >
+                    {item.name}
+                  </button>
+                ),
+            )}
+          </div>
           <select
             id="method"
+            aria-label="Preferred method"
             value={id}
             onChange={(e) => change(+e.target.value)}
           >
@@ -192,8 +288,8 @@ export default function TreatmentPlanner({ ref }) {
           <div className="unitCost">
             {rate} <span>per {s.unit.toLowerCase()}</span>
           </div>
-          <div className="branchLabel">Sample clinic</div>
-          <BranchTabs label="Planner branch"/>
+          <StepTitle number="03">Preferred clinic</StepTitle>
+          <BranchTabs label="Planner branch" />
           <a href="#estimate" className="jumpEstimate">
             View estimate ↓
           </a>
@@ -201,7 +297,7 @@ export default function TreatmentPlanner({ ref }) {
       </div>
       <div className="model">
         <div className="spread">
-          <StepTitle number="02">
+          <StepTitle number="04">
             {perTooth ? "Select teeth" : "Explore teeth"}
           </StepTitle>
           <button
@@ -210,6 +306,27 @@ export default function TreatmentPlanner({ ref }) {
             onClick={() => toggle(!chart)}
           >
             {chart ? "3D model" : "Full chart"}
+          </button>
+        </div>
+        <div className="spread selectionBar">
+          <span className="count">{selected.size} selected</span>
+          <button
+            className="all"
+            onClick={() => {
+              set(new Set(selected.size === 32 ? [] : nums));
+              describe(0);
+            }}
+          >
+            {selected.size === 32 ? "Deselect all" : "Select all"}
+          </button>
+          <button
+            className="clear"
+            onClick={() => {
+              set(new Set());
+              describe(0);
+            }}
+          >
+            Clear
           </button>
         </div>
         <p className="modelPrompt">
@@ -242,7 +359,7 @@ export default function TreatmentPlanner({ ref }) {
               </button>
             ))}
           </div>
-          <small>Drag to rotate · Tap to select or remove</small>
+          <small>360° · Drag to rotate · Tap to select or remove</small>
         </div>
         <div className="teeth chart" hidden={!chart} ref={box}>
           {nums.map((n) => (
@@ -276,75 +393,13 @@ export default function TreatmentPlanner({ ref }) {
             </button>
           ))}
         </div>
-        <div className="spread selectionBar">
-          <span className="count">{selected.size} selected</span>
-          <button
-            className="all"
-            onClick={() => {
-              set(new Set(selected.size === 32 ? [] : nums));
-              describe(0);
-            }}
-          >
-            {selected.size === 32 ? "Deselect all" : "Select all"}
-          </button>
-          <button
-            className="clear"
-            onClick={() => {
-              set(new Set());
-              describe(0);
-            }}
-          >
-            Clear
-          </button>
-        </div>
       </div>
       <div className="result" id="estimate" tabIndex="-1" aria-live="polite">
-        <StepTitle number="03">Your estimate</StepTitle>
-        <div className={"price" + (total.length > 19 ? " longPrice" : "")}>
-          <small>Sample total · PKR</small>
-          <strong key={total}>{total}</strong>
-          <div className="costLine">
-            <span>{s.name}</span>
-            <span>{basis}</span>
-          </div>
-          {extra && mult > 0 && (
-            <div className="costLine">
-              <span>Consultation included</span>
-              <span>PKR 2,500</span>
-            </div>
-          )}
-        </div>
-        <label className="extra">
-          <input
-            type="checkbox"
-            checked={extra}
-            onChange={(e) => consult(e.target.checked)}
-          />
-          <span>Add consultation</span>
-          <span>+ PKR 2,500</span>
-        </label>
-        <div className="est">
-          <div>
-            <svg aria-hidden="true" className="estimateRing" viewBox="0 0 40 40"><circle cx="20" cy="20" r="17"/><circle cx="20" cy="20" r="17" pathLength="100" strokeDasharray="100" strokeDashoffset={{Low:75,Moderate:42,High:12}[level]}/></svg>
-            Sample complexity<strong>{level}</strong>
-          </div>
-          <div>
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <path d="M12 6v6l4 2" />
-            </svg>
-            Sample timeline<strong key={duration}>{duration}</strong>
-          </div>
-        </div>
-        <details>
-          <summary>What to expect</summary>
-          <ol className="phaseList" key={id}>
-            {s.steps.map((v) => (
-              <li key={v}>{v}</li>
-            ))}
-          </ol>
-        </details>
-        <div>
+        <h3 className="planStep">
+          Result <small>Sample estimates</small>
+        </h3>
+        <PlanMetrics level={level} duration={duration} />
+        <div className="planTeam">
           <b>Matching dentists</b>
           <p className="matches">
             {[...s.team].map((d) => (
@@ -354,15 +409,63 @@ export default function TreatmentPlanner({ ref }) {
                   alt=""
                   src={"/assets/profile-" + d + ".webp"}
                 />
-                {profiles[d][0]} ↗
+                <span>
+                  {profiles[d][0]}
+                  <small>{profiles[d][1].split(" · ").at(-1)}</small>
+                </span>
               </a>
             ))}
           </p>
         </div>
+        <div className="planBreakdown">
+          <div className="planPhases">
+            <b>Your plan</b>
+            <ol className="phaseList" key={id}>
+              {s.steps.map((v) => (
+                <li key={v}>{v}</li>
+              ))}
+            </ol>
+          </div>
+          <div className="quotePanel">
+            <div className={"price" + (total.length > 19 ? " longPrice" : "")}>
+              <small>Sample total · PKR</small>
+              <strong key={total}>{total}</strong>
+              <div className="costLine">
+                <span>{s.name}</span>
+                <span>{basis}</span>
+              </div>
+              {extra && mult > 0 && (
+                <div className="costLine">
+                  <span>Consultation included</span>
+                  <span>PKR 2,500</span>
+                </div>
+              )}
+            </div>
+            <label className="extra">
+              <input
+                type="checkbox"
+                checked={extra}
+                onChange={(e) => consult(e.target.checked)}
+              />
+              <span>Add consultation</span>
+              <span>+ PKR 2,500</span>
+            </label>
+          </div>
+        </div>
         <button className="pill primary" data-book={id}>
           Plan a visit ↗
         </button>
-        <Contacts quote={"I would like a written quote for "+s.name.toLowerCase()+" at Luma "+clinic.name+". My sample plan covers "+basis+"."}/>
+        <Contacts
+          quote={
+            "I would like a written quote for " +
+            s.name.toLowerCase() +
+            " at Luma " +
+            clinic.name +
+            ". My sample plan covers " +
+            basis +
+            "."
+          }
+        />
         <small>
           Fictional dentists and sample figures. This is not a clinical
           assessment.
@@ -371,4 +474,3 @@ export default function TreatmentPlanner({ ref }) {
     </div>
   );
 }
-

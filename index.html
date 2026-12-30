@@ -8,7 +8,16 @@
   <title>Luma Dental | Little details. Big smiles.</title>
   <script>
     if (!location.hash && performance.getEntriesByType("navigation")[0]?.type !== "back_forward") {
-      document.documentElement.classList.add("first-view");
+      const root = document.documentElement;
+      root.classList.add("first-view");
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        root.classList.add("hero-pending");
+        // Limit the wait for GSAP. A late bundle must never replay the intro.
+        setTimeout(() => {
+          if (!root.classList.replace("hero-pending", "hero-fallback")) return;
+          setTimeout(() => root.classList.remove("hero-fallback"), 1000);
+        }, 1000);
+      }
     }
 
   </script>
@@ -24,6 +33,9 @@
   <link rel="stylesheet" href="/light.css">
   <link rel="stylesheet" href="/aurora.css">
   <link rel="stylesheet" href="/sections.css">
+  <link rel="stylesheet" href="/sequence.css">
+  <link rel="stylesheet" href="/planner.css">
+  <link rel="stylesheet" href="/hero.css">
 </head>
 <body><div id="root"><!--app--></div><script type="module" src="/src/client.jsx"></script></body></html>
 

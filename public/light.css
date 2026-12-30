@@ -1228,45 +1228,12 @@ body .serviceTile .glassArt {
   .choreographed .serviceCell:first-child .serviceTile {
     opacity: var(--stage, 1);
   }
-  .choreographed .serviceCell:not(:first-child) .serviceTile {
-    opacity: 0;
-    transition:
-      opacity 0.25s,
-      box-shadow 0.38s,
-      transform 0.38s var(--ease);
-  }
-  .choreographed.landed .serviceCell:not(:first-child) .serviceTile.onStage,
   .choreographed .serviceCell .serviceTile:focus-visible {
     opacity: 1;
-    transition:
-      opacity 0.4s ease var(--delay),
-      box-shadow 0.38s,
-      transform 0.38s var(--ease);
   }
   .choreographed .serviceGrid:not([hidden]) .serviceCell:first-child .glassArt {
     opacity: var(--merge, 1);
     clip-path: inset(0 0 var(--reveal, 0%) 0);
-  }
-  .choreographed .serviceCell:not(:first-child) .glassArt {
-    opacity: 0;
-    transform: translateY(9%) scale(0.86) rotate(-5deg);
-    transition:
-      opacity 0.25s ease,
-      transform 0.4s var(--ease);
-  }
-  .choreographed.landed .serviceCell:not(:first-child) .onStage .glassArt,
-  .choreographed
-    .serviceCell:not(:first-child)
-    .serviceTile:focus-visible
-    .glassArt {
-    opacity: 1;
-    transform: none;
-    transition:
-      opacity 0.52s ease var(--delay),
-      transform 0.72s var(--ease) var(--delay);
-  }
-  .choreographed .serviceTile:focus-visible .glassArt {
-    transition-delay: 0ms !important;
   }
   .choreographed .serviceCell:first-child .serviceTile {
     box-shadow:

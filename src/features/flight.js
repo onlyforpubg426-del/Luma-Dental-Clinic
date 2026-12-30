@@ -19,17 +19,23 @@ export function flight(hero, surface, signal) {
     bend,
     mobile,
     implant,
-    progress = -1;
+    progress = -1,
+    lead = 0,
+    lastGoal = -1;
   function measure() {
     const panel = services.querySelector(".serviceGrid:not([hidden])");
-    const slot = panel.querySelector(".artSlot");
+    const stage = services.querySelector(".modelAnchor");
+    const slot = stage?.offsetWidth ? stage : panel.querySelector(".artSlot");
     const from = scene.getBoundingClientRect(),
       to = slot.getBoundingClientRect();
     const center = from.left + from.width / 2;
-    implant = panel.id === "featured" || panel.id === "care-2";
+    implant = slot === stage || panel.id === "featured" || panel.id === "care-2";
     dx = to.left + to.width / 2 - center;
-    dy =
-      to.top + to.height * (implant ? 0.34 : 0.5) - from.top - from.height / 2;
+    // Measure the resting slot, even if a tab change has pinned the model.
+    const top = slot === stage
+      ? stage.closest(".treatmentSequence").getBoundingClientRect().top + stage.offsetTop
+      : to.top;
+    dy = top + to.height * (implant ? 0.34 : 0.5) - from.top - from.height / 2;
     ratio = (to.width * (implant ? 0.75 : 1)) / art.offsetWidth;
     travel = Math.max(1, hero.offsetHeight - header.offsetHeight - 12);
     mobile = innerWidth <= 760 || innerWidth <= innerHeight;
@@ -40,36 +46,50 @@ export function flight(hero, surface, signal) {
   function update(elapsed = Infinity) {
     const paused = hero.dataset.paused === "true";
     const goal = paused ? 0 : clamp(scrollY / travel);
-    // Ease discrete wheel steps without leaving the tooth behind a fast swipe.
-    const lag = Math.max(-0.085, Math.min(0.085, progress - goal));
-    const p =
-      Math.abs(lag) < 0.0003 ? goal : goal + lag * Math.exp(-elapsed / 78);
-    if (progress === p) return;
+    // Two coupled exponential filters ease into and out of each wheel step.
+    // Shorten the response continuously for fast swipes, without a snap threshold.
+    let p = goal;
+    if (progress >= 0 && !paused && Number.isFinite(elapsed) &&
+        Math.max(Math.abs(progress - goal), Math.abs(lead - goal)) > 0.00015) {
+      const gap = Math.abs(progress - goal);
+      const dt = elapsed / (165 / (1 + 8 * gap * gap));
+      const decay = Math.exp(-dt);
+      p = goal + (progress - goal + (lead - goal) * dt) * decay;
+      lead = goal + (lead - goal) * decay;
+    } else {
+      lead = goal;
+    }
+    if (progress === p && lastGoal === goal) return;
+    lastGoal = goal;
     progress = p;
     services.classList.toggle("choreographed", !paused);
     const peak = Math.sin(Math.PI * ease(p));
-    const glide = ease((p - 0.32) / 0.57);
-    const settle = mobile ? ease((p - 0.4) / 0.47) : ease((p - 0.21) / 0.68);
-    const align = ease((p - 0.62) / 0.26);
+    const glide = ease((p - 0.08) / 0.84);
+    const settle = mobile ? ease((p - 0.22) / 0.7) : ease((p - 0.09) / 0.83);
+    const align = ease((p - 0.52) / 0.38);
     const size = 1 + 0.18 * peak * (1 - settle) + (ratio - 1) * settle;
     const x = dx * glide + bend * peak * peak;
+    // Cancel the native scroll offset while gliding, then lock to the real slot.
+    const follow = travel * (goal - p) * (1 - ease((p - 0.56) / 0.34));
     const y =
-      dy * (p + (1 - p) * ease((p - 0.22) / 0.66)) -
+      follow + dy * (p + (1 - p) * ease((p - 0.12) / 0.78)) -
       (mobile ? travel * 0.18 * peak * (1 - ease((p - 0.45) / 0.26)) : 0);
     art.style.translate = x + "px " + y + "px";
     art.style.scale = size + " " + size * (1 - (implant ? 0.19 : 0) * align);
     art.style.rotate = -11 * align + "deg";
-    art.style.opacity = 1 - ease((p - 0.845) / 0.095);
+    art.style.opacity = 1 - ease((p - 0.81) / 0.135);
     hero.style.setProperty("--ambient", 1 - ease((p - 0.18) / 0.58));
     hero.style.setProperty("--fade", 1 - ease(p / 0.32));
+    // Finish with the type at rest so returning to the hero doesn't pop.
+    hero.style.setProperty("--spread", ease(p / 0.72) * (1 - ease((p - 0.66) / 0.26)));
     hero.classList.toggle("inFlight", p > 0.12);
     services.style.setProperty(
       "--title-in",
-      ease((p - (mobile ? 0.52 : 0.35)) / 0.24),
+      ease((p - (mobile ? 0.41 : 0.26)) / 0.42),
     );
-    services.style.setProperty("--tabs-in", ease((p - (mobile ? 0.62 : 0.5)) / 0.2));
-    services.style.setProperty("--stage", ease((p - 0.58) / 0.22));
-    services.style.setProperty("--merge", ease((p - 0.82) / 0.11));
+    services.style.setProperty("--tabs-in", ease((p - (mobile ? 0.51 : 0.39)) / 0.39));
+    services.style.setProperty("--stage", ease((p - 0.53) / 0.29));
+    services.style.setProperty("--merge", ease((p - 0.79) / 0.145));
     services.style.setProperty(
       "--reveal",
       (implant ? 54 * (1 - ease((p - 0.88) / 0.115)) : 0) + "%",
@@ -81,25 +101,16 @@ export function flight(hero, surface, signal) {
     services.classList.toggle("landed", p >= 0.78);
     services.classList.toggle("approaching", p < (mobile ? 0.68 : 0.55));
   }
-  const visible = new IntersectionObserver(
-    (entries) => {
-      for (const e of entries)
-        e.target.classList.toggle("onStage", e.isIntersecting);
-    },
-    { threshold: 0.06 },
-  );
   const resize = new ResizeObserver(measure);
   for (const el of [
     hero,
     scene,
     heading,
     tabs,
+    services.querySelector(".modelAnchor"),
     ...services.querySelectorAll(".artSlot"),
   ])
     resize.observe(el);
-  services
-    .querySelectorAll(".serviceTile")
-    .forEach((tile) => visible.observe(tile));
   const paused = new MutationObserver(() => {
     progress = -1;
     update();
@@ -109,7 +120,6 @@ export function flight(hero, surface, signal) {
   measure();
   signal.addEventListener("abort", () => {
     resize.disconnect();
-    visible.disconnect();
     paused.disconnect();
     for (const key of ["translate", "scale", "rotate", "opacity"])
       art.style.removeProperty(key);
@@ -122,17 +132,15 @@ export function flight(hero, surface, signal) {
       "glint",
     ])
       services.style.removeProperty("--" + key);
-    services
-      .querySelectorAll(".onStage")
-      .forEach((tile) => tile.classList.remove("onStage"));
     services.classList.remove("choreographed", "landed", "approaching");
     hero.style.removeProperty("--ambient");
     hero.style.removeProperty("--fade");
+    hero.style.removeProperty("--spread");
     hero.classList.remove("inFlight");
   });
   return (elapsed) => {
     update(elapsed);
-    const turn = ease(progress / 0.865);
+    const turn = ease(progress / 0.96);
     return { turn, peak: Math.sin(Math.PI * turn) };
   };
 }

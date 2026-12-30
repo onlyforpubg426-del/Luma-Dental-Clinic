@@ -1,7 +1,9 @@
+import { LightRibbon, PearlField } from "../components/ui/LightRibbon";
 import { flight } from "./flight";
+import { reducedMotion } from "./motionPolicy";
 import { useEffect, useRef, useState } from "react";
-import { HeroDots } from "../components/ui/hero-dots";
-import { care } from "../data/catalog";
+import { care, profiles } from "../data/catalog";
+import { clinics } from "./Clinics";
 
 function Waves() {
   return (
@@ -43,6 +45,56 @@ function Waves() {
   );
 }
 
+const facts = [
+  [profiles.filter(Boolean).length, "Dentists", "/team/"],
+  [clinics.length, "Clinics", "#clinics"],
+  [care.length, "Treatments", "#treatments"],
+];
+
+function HeroVisit() {
+  return (
+    <div className="heroVisit">
+      <a className="teamPreview" href="#about">
+        <img src="/assets/profile-3.webp" width="96" height="96" alt="" />
+        <span>
+          <span className="directorLabel">Clinical director</span>
+          <strong>
+            Dr. Hiba Rauf{" "}
+            <svg aria-hidden="true">
+              <use href="#up-right" />
+            </svg>
+          </strong>
+          <span className="heroDegree">BDS, MDS</span>
+        </span>
+      </a>
+      <div className="heroActions">
+        <button data-book="" className="pill primary">
+          <svg aria-hidden="true">
+            <use href="#calendar" />
+          </svg>
+          Book a visit
+          <svg className="visitArrow" aria-hidden="true">
+            <use href="#up-right" />
+          </svg>
+        </button>
+        <a href="#treatments" className="pill explore">
+          Explore treatments
+          <svg aria-hidden="true">
+            <use href="#down" />
+          </svg>
+        </a>
+      </div>
+      <div className="heroFacts">
+        {facts.map(([count, label, href]) => (
+          <a key={label} href={href} aria-label={count + " " + label}>
+            <strong aria-hidden="true">{count}</strong> {label}
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Highlights() {
   return (
     <div
@@ -77,7 +129,6 @@ function LightField() {
   return (
     <div className="lightField" aria-hidden="true">
       <div className="iceOrbit" />
-      <div className="iceOrbit outer" />
       {[
         [6, 45, 5],
         [14, 54, 2],
@@ -109,16 +160,30 @@ export default function Molar() {
     art = useRef(),
     canvas = useRef();
   const [paused, pause] = useState(false);
+  const [Dots, setDots] = useState(null);
+  useEffect(() => {
+    // Keep the decorative animation library off the hydration path.
+    import("../components/ui/hero-dots")
+      .then(({ HeroDots }) => setDots(() => HeroDots))
+      .catch(() => {
+        /* The hero is usable without the dot overlay. */
+      });
+  }, []);
   const controls = useRef();
   useEffect(() => {
     const hero = group.current,
       photo = art.current,
       surface = canvas.current;
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const lights = hero.querySelectorAll(".ribbonLights");
+    const field = hero.querySelector(".pearlField");
+    const reduced = reducedMotion();
     let dispose;
     function sync() {
       dispose?.();
       if (reduced.matches || navigator.connection?.saveData) return;
+      // Don't download the mesh and renderer for a poster-only device.
+      if (!surface.getContext("webgl2", { alpha: true, antialias: true }))
+        return;
       const controller = new AbortController(),
         { signal } = controller;
       let model,
@@ -130,6 +195,8 @@ export default function Molar() {
         observer?.disconnect();
         cancelAnimationFrame(frame);
         model?.dispose();
+        field.style.removeProperty("translate");
+        for (const light of lights) light.removeAttribute("transform");
         controls.current = null;
         hero.classList.remove("turning");
         surface.parentElement.classList.remove("rendered");
@@ -172,6 +239,14 @@ export default function Molar() {
                 : 1 - Math.exp(-elapsed / (drag ? 38 : 130));
               yaw += (target + pointer - yaw) * ease;
               pitch += (tilt - pitch) * ease;
+              // Keep the two halves synchronized with the tooth's render clock.
+              if (!stopped && turn < 0.05) {
+                const angle = 38 + time * 46 + 14 * Math.sin(yaw);
+                for (const light of lights)
+                  light.setAttribute("transform", "rotate(" + angle + ")");
+                field.style.translate =
+                  22 * Math.sin(yaw) + "px " + 38 * pitch + "px";
+              }
               model.draw(
                 (yaw + 0.14 * Math.sin(time * 0.86)) * (1 - turn) +
                   turn * 2 * Math.PI,
@@ -297,17 +372,30 @@ export default function Molar() {
       aria-labelledby="luma-heading"
       ref={group}
     >
-      <HeroDots className="iceDots" paused={paused} />
+      {Dots && <Dots className="iceDots" paused={paused} />}
       <Waves />
+      <PearlField />
       <div className="iceFrame">
         <div className="iceIntro">
           <div className="specialty">Family &amp; cosmetic dentistry</div>
           <h1 id="luma-heading">
-            Little details.
-            <br />
+            <span className="detailLine">Little</span>{" "}
+            <span className="detailLine">details.</span> <br />
             <em>
-              Big smiles.
-              <svg viewBox="0 0 48 48" aria-hidden="true">
+              <span className="smileLine">Big smiles.</span>
+              <svg
+                className="smileStroke"
+                viewBox="0 0 240 30"
+                aria-hidden="true"
+              >
+                <path pathLength="1" d="M4 6 Q106 40 235 4" />
+                <path pathLength="1" d="M4 6 Q106 40 235 4" />
+              </svg>
+              <svg
+                className="smileSpark"
+                viewBox="0 0 48 48"
+                aria-hidden="true"
+              >
                 <use href="#star" width="32" height="32" y="13" />
                 <use href="#star" width="17" height="17" x="29" />
               </svg>
@@ -317,52 +405,40 @@ export default function Molar() {
             From your child’s first checkup to a smile makeover, we’ll talk you
             through every step.
           </p>
-          <div className="heroActions">
-            <button data-book="" className="pill primary">
-              <svg aria-hidden="true">
-                <use href="#calendar" />
-              </svg>
-              Book a visit
-            </button>
-            <a href="#treatments" className="pill explore">
-              Explore treatments
-              <svg aria-hidden="true">
-                <use href="#down" />
-              </svg>
-            </a>
-          </div>
-          <a className="teamPreview" href="/team/">
-            <span aria-hidden="true">
-              {[1, 2, 3, 4].map((n) => (
-                <img key={n} src={`/assets/profile-${n}.webp`} alt="" />
-              ))}
-            </span>
-            <span>
-              <strong>
-                Meet our team{" "}
-                <svg aria-hidden="true">
-                  <use href="#up-right" />
-                </svg>
-              </strong>
-              6 dentists across 3 clinics
-            </span>
+          <a className="heroExplore" href="#treatments">
+            Explore treatments
+            <svg aria-hidden="true">
+              <use href="#down" />
+            </svg>
           </a>
         </div>
+        <HeroVisit />
         <div className="iceScene">
+          <div className="pearlGlow" aria-hidden="true" />
           <LightField />
+          <LightRibbon />
           <div className="reflection" />
           <div className="iceArt">
-            <img
-              ref={art}
-              src="/assets/ice-molar.png"
-              alt="A translucent blue glass molar"
-              width="1207"
-              height="1303"
-              fetchPriority="high"
-              draggable="false"
-            />
+            <picture>
+              <source
+                media="(max-width: 760px)"
+                srcSet="/assets/ice-molar-720.webp"
+              />
+              <img
+                ref={art}
+                src="/assets/ice-molar.webp"
+                crossOrigin="anonymous"
+                decoding="sync"
+                alt="A translucent blue glass molar"
+                width="1207"
+                height="1303"
+                fetchPriority="high"
+                draggable="false"
+              />
+            </picture>
             <canvas ref={canvas} aria-hidden="true" />
           </div>
+          <LightRibbon front />
           <Highlights />
           <div className="modelTools">
             <button

@@ -1,0 +1,615 @@
+/* Luma's glass molar occupies the space between the headline and the practice. */
+.iceHero .heroVisit {
+  position: relative;
+  z-index: 1;
+}
+.heroVisit .teamPreview {
+  display: flex;
+  gap: 1.1em;
+  margin: 0;
+}
+.heroVisit .teamPreview img {
+  width: clamp(4rem, 5.9vw, 7.3rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-position: 50% 24%;
+  border: 3px solid white;
+  box-shadow: 0 5px 18px #1245721c;
+}
+.heroVisit .teamPreview:hover img {
+  transform: scale(1.045);
+}
+.directorLabel {
+  display: block;
+  font-size: clamp(0.66rem, 0.75vw, 0.84rem);
+  font-weight: 680;
+  text-transform: uppercase;
+  letter-spacing: 0.13em;
+  color: var(--accent);
+}
+.heroVisit .teamPreview strong {
+  gap: 0.35em;
+  font: 600 clamp(1.35rem, 2.12vw, 2.3rem)/1.24 var(--sans);
+  letter-spacing: -0.05em;
+  margin: 0.13em 0;
+}
+.heroVisit .teamPreview svg {
+  width: 0.65em;
+  height: 0.65em;
+  color: var(--accent);
+}
+.heroDegree {
+  font-size: clamp(0.79rem, 0.96vw, 1.08rem);
+  letter-spacing: 0.025em;
+}
+.heroFacts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.heroFacts a {
+  display: grid;
+  gap: 0.24em;
+  font-size: clamp(0.8rem, 0.98vw, 1.1rem);
+  color: var(--quiet);
+  line-height: 1.4;
+}
+.heroFacts strong {
+  font: 520 clamp(2rem, 2.7vw, 3.5rem)/1.14 var(--sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.065em;
+  color: var(--ink);
+}
+.heroFacts a:hover strong {
+  color: var(--accent);
+}
+.heroFacts a + a {
+  border-left: 1px solid var(--line);
+  padding-left: 1.5vw;
+}
+.heroExplore,
+.visitArrow {
+  display: none;
+}
+.iceHero .lightField i:nth-of-type(even) {
+  display: none;
+}
+.iceHero .lightField i {
+  scale: 0.72;
+}
+.iceHero .reflection {
+  rotate: 3deg;
+}
+.iceHero .modelTools button {
+  background: none;
+  border: none;
+  backdrop-filter: none;
+  color: var(--quiet);
+  font-size: 0.83rem;
+}
+.iceHero .modelTools button:hover {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sectionMotion .heroVisit:not(:focus-within) {
+    opacity: var(--ambient, 1);
+  }
+}
+@media (min-width: 981px) and (aspect-ratio > 1/1) {
+  body:not(.inside) header:not(.scrolled, .expanded) {
+    background: transparent;
+    box-shadow: none;
+  }
+  body:not(.inside) header::before {
+    content: "";
+    position: absolute;
+    inset: clamp(8px, 0.9vw, 20px) clamp(1rem, 2vw, 3rem);
+    border: 1px solid #fff;
+    border-radius: 1.6rem;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--surface-header);
+    backdrop-filter: var(--blur-header);
+    box-shadow:
+      0 8px 36px -14px #09478128,
+      0 0 0 1px #2960930c;
+    transition:
+      opacity 0.26s,
+      transform 0.35s var(--ease);
+  }
+  body:not(.inside) header:is(.scrolled, .expanded)::before {
+    opacity: 0;
+    transform: translateY(-5px) scale(0.97);
+  }
+}
+@media (min-width: 761px) and (aspect-ratio > 1/1) {
+  .iceHero {
+    --edge: 5.2vw;
+    background:
+      radial-gradient(
+        ellipse 24% 43% at 51% 52%,
+        white 5%,
+        #c5edff80 73%,
+        transparent
+      ),
+      radial-gradient(
+        ellipse 44% 65% at 51% 54%,
+        #85cdff 20%,
+        #c8eaff 53%,
+        transparent 95%
+      ),
+      linear-gradient(112deg, #fff 10%, #eff9ff 51%, #fff 92%);
+  }
+  .iceHero > .iceDots {
+    mask-image: radial-gradient(ellipse at center, black 14%, transparent 77%);
+    opacity: calc(0.2 * var(--ambient, 1));
+  }
+  .iceHero .waves {
+    mask-image: linear-gradient(transparent 44%, black 85%);
+  }
+  .iceHero .iceFrame {
+    display: grid;
+    grid-template-columns: 31% 41% 28%;
+    position: relative;
+    padding: 0 var(--edge);
+    min-height: max(37vw, 100svh - var(--bar));
+    align-items: center;
+  }
+  .iceHero .iceIntro {
+    width: 100%;
+    padding: 2.5vw 0 4vw;
+  }
+  .iceHero .specialty {
+    margin-bottom: 1.6em;
+    font-size: clamp(0.67rem, 0.82vw, 0.95rem);
+    font-weight: 660;
+  }
+  body main .iceIntro #luma-heading {
+    font-size: min(7.1vw, 12.45svh);
+    line-height: 0.97;
+    font-weight: 660;
+    letter-spacing: -0.066em;
+  }
+  #luma-heading .detailLine {
+    display: block;
+    width: fit-content;
+  }
+  #luma-heading br {
+    display: none;
+  }
+  body main .iceIntro #luma-heading em {
+    font-size: 1.03em;
+    line-height: 1.14;
+    letter-spacing: -0.028em;
+  }
+  .iceIntro #luma-heading svg.smileSpark {
+    width: 0.31em;
+    top: 9%;
+    left: 101%;
+  }
+  body main .iceIntro #luma-heading + p {
+    font-size: clamp(0.99rem, 1.22vw, 1.4rem);
+    max-width: 21em;
+    line-height: 1.64;
+    margin-top: 1.6em;
+  }
+  .heroExplore {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.85em;
+    color: var(--accent);
+    font-size: clamp(0.94rem, 1.06vw, 1.16rem);
+    font-weight: 630;
+    min-height: 44px;
+    margin-top: 1.2em;
+  }
+  .heroExplore svg {
+    width: 2.15em;
+    height: 2.15em;
+    padding: 0.45em;
+    border: 1px solid #1972cf42;
+    border-radius: 50%;
+    transition: translate 0.3s var(--ease);
+  }
+  .heroExplore:hover svg {
+    translate: 0 3px;
+  }
+  .iceHero .iceScene {
+    position: absolute;
+    left: 51%;
+    top: 49%;
+    translate: -50% -50%;
+    width: min(44vw, 79svh);
+    margin: 0;
+  }
+  .iceHero .iceArt {
+    inset: 3%;
+  }
+  .iceHero .lightField {
+    inset: -6%;
+  }
+  .iceHero .reflection {
+    inset: 87% 17% 3%;
+  }
+  .iceHero .modelTools {
+    top: 94%;
+  }
+  .iceHero .highlights button {
+    font-size: clamp(0.76rem, 0.87vw, 1rem);
+    padding: 0.83em 1em;
+    gap: 0.5em;
+  }
+  .iceHero .highlights button:nth-child(1) {
+    left: max(15%, 9% + 4.1rem);
+    top: 17%;
+  }
+  .iceHero .highlights button:nth-child(2) {
+    left: min(84%, 88% - 3.8rem);
+    top: 70%;
+  }
+  .iceHero .highlights button:nth-child(3) {
+    left: max(16%, 9% + 4rem);
+    top: 77%;
+  }
+  .iceHero .heroVisit {
+    grid-column: 3;
+    align-self: center;
+    padding: 0 0 1.4vw 1.1vw;
+  }
+  .heroVisit .heroActions {
+    margin: clamp(1.5rem, 2.4vw, 3.2rem) 0 0;
+  }
+  .heroVisit .heroActions .primary {
+    font-size: clamp(1rem, 1.2vw, 1.35rem);
+    padding: 0 1.55em;
+    width: 100%;
+    gap: 0.7em;
+  }
+  .heroVisit .visitArrow {
+    display: block;
+    margin-left: auto;
+  }
+  .heroVisit .heroActions .explore {
+    display: none;
+  }
+  .heroVisit .heroFacts {
+    margin-top: 2.45vw;
+    padding-top: 1.8vw;
+    border-top: 1px solid var(--line);
+  }
+  .iceHero .sceneToggle {
+    bottom: 2vw;
+    right: var(--edge);
+  }
+}
+@media (max-width: 760px), (max-aspect-ratio: 1/1) {
+  .iceHero .iceFrame {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 0;
+    min-height: calc(100svh - var(--bar));
+  }
+  .iceHero .iceIntro {
+    width: 100%;
+    padding: clamp(1.5rem, 3.2svh, 3rem) 3vw 0;
+    text-align: center;
+  }
+  body main .iceIntro #luma-heading {
+    font-size: min(14vw, 5.6rem);
+  }
+  body main .iceIntro #luma-heading + p {
+    width: 90%;
+    max-width: 25em;
+    margin: 1.4em auto 0;
+    text-align: center;
+    font-size: clamp(0.96rem, 3.75vw, 1.16rem);
+  }
+  .iceHero .heroVisit {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 1.25rem 1rem;
+    width: min(90%, 30rem);
+    align-items: center;
+  }
+  .iceHero .heroVisit .heroActions {
+    grid-column: 1/-1;
+    grid-row: 1;
+    justify-content: center;
+    margin-top: 1.3rem;
+  }
+  .iceHero .teamPreview {
+    gap: 0.6rem;
+    line-height: 1.3;
+  }
+  .iceHero .teamPreview img {
+    width: clamp(2.75rem, 11vw, 3.6rem);
+    border-width: 2px;
+  }
+  .iceHero .teamPreview strong {
+    font-size: clamp(0.93rem, 3.6vw, 1.15rem);
+    letter-spacing: -0.035em;
+  }
+  .iceHero .teamPreview strong svg {
+    display: none;
+  }
+  .iceHero .heroDegree {
+    font-size: 0.75rem;
+  }
+  .iceHero .directorLabel {
+    font-size: 0.56rem;
+    letter-spacing: 0.1em;
+  }
+  .iceHero .heroFacts {
+    justify-content: space-evenly;
+  }
+  .iceHero .heroFacts strong {
+    font-size: clamp(1.3rem, 4.9vw, 1.6rem);
+    letter-spacing: -0.04em;
+  }
+  .iceHero .heroFacts a {
+    min-width: 44px;
+    font-size: clamp(0.72rem, 2.7vw, 0.85rem);
+    text-align: center;
+    gap: 0;
+    min-height: 44px;
+    align-content: center;
+  }
+  .iceHero .heroFacts a + a {
+    padding: 0;
+    border: 0;
+  }
+  .iceHero .heroVisit .heroFacts {
+    border-left: 1px solid var(--line);
+    gap: 0.55rem;
+    padding-left: 0.75rem;
+  }
+  .iceHero .specialty {
+    margin-bottom: 1.4em;
+  }
+  .iceHero .iceScene {
+    position: relative;
+    inset: auto;
+    translate: none;
+    width: min(93vw, 44svh, 500px);
+    min-width: min(90vw, 290px);
+    margin: 1rem auto 2.3rem;
+  }
+  .iceHero .sceneToggle {
+    bottom: 1.7rem;
+    right: 2vw;
+  }
+  @media (min-width: 600px) {
+    .iceHero .sceneToggle {
+      bottom: max(1.7rem, 100% - 100svh + 1.7rem);
+      z-index: 3;
+    }
+  }
+  .iceHero .highlights button:nth-child(2) {
+    left: min(85%, 100% - 56px);
+  }
+  .iceHero .highlights button:nth-child(1) {
+    left: max(16%, 60px);
+  }
+  .iceHero .highlights button:nth-child(3) {
+    left: max(14%, 56px);
+  }
+  .iceHero {
+    background:
+      radial-gradient(
+        ellipse 80% 34% at 50% 78%,
+        #e8fbff,
+        #a9dfff 52%,
+        transparent
+      ),
+      linear-gradient(#fff, #edf8ff 68%, white);
+  }
+}
+@media (max-width: 410px) {
+  .iceHero .heroVisit {
+    column-gap: 0.8rem;
+  }
+  .heroFacts a:last-child {
+    display: none;
+  }
+}
+@media (max-width: 355px) {
+  .iceHero .heroVisit {
+    width: 95%;
+    column-gap: 0.55rem;
+  }
+  .iceHero .heroVisit .heroFacts {
+    padding-left: 0.4rem;
+  }
+  .iceHero .heroActions .pill {
+    padding-inline: 0.85em;
+  }
+}
+@media (min-width: 761px) and (max-width: 980px) and (aspect-ratio > 1/1) {
+  .iceHero .iceIntro {
+    padding-block: 2rem;
+  }
+  .iceHero .specialty {
+    font-size: 0.62rem;
+    letter-spacing: 0.085em;
+  }
+  .iceHero .heroVisit {
+    padding-left: 0;
+  }
+  .heroVisit .teamPreview {
+    gap: 0.6em;
+  }
+  .heroVisit .teamPreview img {
+    width: 5.9vw;
+  }
+  .heroVisit .teamPreview strong {
+    font-size: 2.12vw;
+  }
+  .heroVisit .directorLabel {
+    font-size: 0.6rem;
+  }
+  .heroVisit .heroActions .primary {
+    height: 3.1em;
+    padding-inline: 1em;
+    font-size: 0.92rem;
+  }
+  .heroFacts a {
+    font-size: 0.73rem;
+  }
+  .heroFacts strong {
+    font-size: 1.55rem;
+  }
+  .heroFacts a + a {
+    padding-left: 1vw;
+  }
+  .iceHero .highlights button {
+    padding: 0.6em;
+    gap: 0.36em;
+    font-size: 0.72rem;
+  }
+  .iceHero .highlights button:nth-child(3) {
+    top: 80%;
+  }
+  .iceHero .highlights button:nth-child(2) {
+    top: 66%;
+  }
+  .iceHero .modelTools {
+    top: 96%;
+  }
+}
+
+.headlinePiece {
+  display: inline-block;
+}
+
+/* Reflected light behind the enamel and a narrow orbit across the roots. */
+.iceScene .lightRibbon,
+.pearlField {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.iceScene .lightRibbon {
+  /* Release the orbit before the model leaves the hero. */
+  opacity: clamp(0, calc(3 * var(--fade, 1) - 2), 1);
+  stroke: none;
+  fill: none;
+  overflow: visible;
+}
+.pearlBounds {
+  position: absolute;
+  inset: var(--bar) 0 0;
+  overflow: clip;
+  pointer-events: none;
+  opacity: var(--ambient, 1);
+}
+.ribbonLights:not([transform]) {
+  display: none;
+}
+.pearlGlow {
+  position: absolute;
+  pointer-events: none;
+  opacity: var(--ambient, 1);
+  inset: -13%;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 10deg,
+    transparent,
+    #ffffffc9 12deg,
+    transparent 35deg,
+    #53c7ff59 72deg,
+    transparent 105deg,
+    #fff 136deg,
+    transparent 155deg,
+    #7fe4ff88 210deg,
+    transparent 242deg,
+    #fff 272deg,
+    transparent 309deg,
+    #459eff42 338deg,
+    transparent
+  );
+  mask-image: radial-gradient(
+    closest-side,
+    transparent 22%,
+    black 51%,
+    transparent
+  );
+}
+.pearlField i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, white 18%, #52b8ff 80%);
+  box-shadow: 0 0 8px #54baffb0;
+}
+.pearlField i:nth-child(3n) {
+  background: #68bcf4;
+}
+.pearlField i:nth-child(7n + 1) {
+  border-radius: 0;
+  background: linear-gradient(135deg, #a4e3ff 15%, #168ff1 70%);
+  clip-path: polygon(
+    50% 0,
+    60% 37%,
+    100% 50%,
+    60% 61%,
+    50% 100%,
+    40% 61%,
+    0 50%,
+    40% 37%
+  );
+}
+.iceHero .iceOrbit {
+  opacity: 0.5;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .pearlGlow {
+    animation: pearlTurn 16s linear infinite;
+  }
+  .pearlField i {
+    animation-name: pearlLift;
+    animation-iteration-count: infinite;
+    animation-timing-function: ease-in-out;
+  }
+}
+@keyframes pearlTurn {
+  to {
+    transform: rotate(1turn);
+  }
+}
+@keyframes pearlLift {
+  0%,
+  100% {
+    transform: translate(-12px, 24px) scale(0.4);
+    opacity: 0;
+  }
+  35% {
+    opacity: var(--intensity);
+  }
+  60% {
+    transform: translate(5px, -17px) scale(1.18);
+    opacity: var(--intensity);
+  }
+  92% {
+    transform: translate(15px, -46px) scale(0.54);
+    opacity: 0;
+  }
+}
+@media (max-width: 760px) {
+  .pearlField i {
+    scale: 0.72;
+  }
+  .pearlField i:nth-child(even) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pearlField i {
+    opacity: calc(0.55 * var(--intensity));
+  }
+  .ribbonLights {
+    display: none;
+  }
+}
