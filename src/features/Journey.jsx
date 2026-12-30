@@ -1,50 +1,59 @@
-import {Fragment} from "react";
-import {clinics,BranchTabs,Contacts,useClinic} from "./Clinics";
+import {clinics,Contacts,useClinic} from "./Clinics";
 import Illustration from "./ClinicIllustration";
-const legs=["2.4 km","3.1 km"];
 export default function Journey(){
  const {branch,choose,clinic}=useClinic();
+ function chooseRow(event,i){
+   const row=event.currentTarget.closest(".clinicRow");
+   choose(i);
+   // Collapsing an earlier location can move the chosen row above the header.
+   requestAnimationFrame(()=>{
+     if(row.isConnected && row.getBoundingClientRect().top < document.querySelector("header").getBoundingClientRect().bottom){
+       row.scrollIntoView({block:"start",behavior:"instant"});
+     }
+   });
+ }
  return <>
  <section className="journey" id="clinics" aria-labelledby="journey-title">
  <div className="tour">
-  <div className="tourTop">
-   <div className="tourTitle"><div className="eyeline">Sample locations</div><h2 id="journey-title">Our three clinics, <em>find yours.</em></h2>
-    <p>Scroll to visit each one. Pick the clinic that suits you best.</p>
-   </div>
-   <span className="tourIndex" aria-hidden="true"><b>01</b> / 03</span>
-   <div className="tourRoute">
-    <div className="tourNav">{clinics.map((c,i)=><Fragment key={c.name}>
-     {i>0&&<span className="tourLeg">{legs[i-1]}</span>}
-     <button type="button" aria-controls={"moment-"+i}><i aria-hidden="true"/>{c.name}</button>
-    </Fragment>)}<span className="tourMarker" aria-hidden="true"/></div>
-    <small>Sample distances</small>
-    <a href="#directions">Skip to map ↓</a>
-   </div>
+  <div className="tourTop"><div><div className="eyeline">Sample locations</div><h2 id="journey-title">Our three <em>clinics.</em></h2></div>
+   <span className="tourIndex">01 / 03</span><a href="#directions">Skip to map ↓</a>
   </div>
+  <div className="tourNav">{clinics.map((c,i)=><button key={c.name} type="button" aria-controls={"moment-"+i} onClick={()=>choose(i)}><span>0{i+1}</span> {c.name}</button>)}</div>
   <div className="tourWindow"><div className="tourTrack">
    {clinics.map((c,i)=><article id={"moment-"+i} key={c.name} style={{"--branch":c.color}}>
     <Illustration index={i}/>
-    <div className="tourInfo">
-     <span className="tourNumber" aria-hidden="true">0{i+1}</span>
-     <h3>Luma {c.name}</h3>
-     <p className="tourRating">★ {c.rating} <span>· {c.count} sample reviews</span></p>
-     <p className="tourAddress">{c.address}</p>
-     <p className="tourAccess">{c.hours}<span> · {c.access}</span></p>
-     <div className="tourActions">
-      <button type="button" className="tourBook" data-book="" onClick={()=>choose(i)}>Preview visit</button>
-      <a href="#directions" onClick={()=>choose(i)}>Directions</a>
-      <a href="/visit/first-visit/">First visit</a>
-     </div>
+    <div><small>0{i+1} / 03 · Sample branch</small><h3>Luma {c.name}</h3>
+    <p>{c.address} · {c.hours}</p>
+    <a className="branchAction" href="#directions" onClick={()=>choose(i)}>{branch===i?"View selected clinic":"Choose this clinic"} ↘</a>
     </div>
    </article>)}
   </div></div>
+  <a className="tourGuide" href="/visit/first-visit/">First visit guide ↗</a>
  </div>
  </section>
  <section id="directions" className="directions">
  <div><div className="eyeline">Illustrative map</div><h2>Find your <em>clinic.</em></h2>
- <BranchTabs label="Map location"/>
- <div key={branch} className="directionsInfo"><h3>{clinic.address}</h3><p>{clinic.hours} · Sample hours</p><p>{clinic.access}</p></div>
- <Contacts/><small>Fictional locations for this preview. Please do not use for travel.</small></div>
+ <div className="clinicStack">
+  {clinics.map((item,i)=>(
+    <div className="clinicRow" key={item.name} style={{"--branch":item.color}}>
+      <h3>
+        <button type="button" aria-expanded={branch===i} aria-disabled={branch===i}
+          aria-controls={"location-"+i} onClick={event=>chooseRow(event,i)}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span>{item.name}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+      </h3>
+      <div hidden={branch!==i} id={"location-"+i} className="directionsInfo">
+        <strong>{item.address}</strong>
+        <p>{item.hours} · Sample hours</p>
+        <p>{item.access}</p>
+        {branch===i && <Contacts/>}
+      </div>
+    </div>
+  ))}
+ </div>
+ </div>
  <div className="sampleMap" style={{"--branch":clinic.color}}>
  <svg viewBox="0 0 600 360" preserveAspectRatio="none" aria-hidden="true">
   <path fill="#cdebdc" d="M0 0H220L180 140L0 175ZM380 360L520 225L600 250V360Z"/>
@@ -58,6 +67,7 @@ export default function Journey(){
  </svg>
  {clinics.map((c,i)=><button type="button" key={c.name} aria-pressed={branch===i} onClick={()=>choose(i)} style={{left:[18,52,81][i]+"%",top:[58,32,54][i]+"%"}}>{c.name}</button>)}
  </div>
+ <small>Fictional locations for this preview. Please do not use for travel.</small>
  </section>
  </>
 }

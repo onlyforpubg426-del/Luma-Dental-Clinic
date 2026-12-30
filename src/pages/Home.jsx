@@ -9,6 +9,7 @@ import {Reviews, Articles, Guides} from "../features/Insights";
 import {Visits} from "../features/Clinics";
 import {mountEffects} from "../features/effects";
 import Current from "../components/Current";
+import { care, profiles } from "../data/catalog";
 export function Director() {
   return (
     <>
@@ -27,7 +28,7 @@ export function Director() {
             />
           </div>
           <a className="portraitBadge" href="/treatments/?group=2">
-            <img src="/assets/ice-molar.png" alt="" loading="lazy" />
+            <img src="/assets/ice-molar-720.webp" crossOrigin="anonymous" alt="" loading="lazy" />
             <span>Explore<strong>Restorative care ↗</strong></span>
           </a>
           <div className="sample">Fictional profile and sample credentials</div>
@@ -43,25 +44,24 @@ export function Director() {
             starts by asking what feels different. She walks you through the
             options, what they cost and what can wait.
           </p>
-          <dl className="credentials">
-            <div>
-              <dt>BDS</dt>
-              <dd><strong>Dental surgery</strong>Sample degree</dd>
-            </div>
-            <div>
-              <dt>MDS</dt>
-              <dd><strong>Restorative dentistry</strong>Sample degree</dd>
-            </div>
-            <div>
-              <dt>7</dt>
-              <dd><strong>Care options</strong>Treatments offered</dd>
-            </div>
+          <dl className="credentials" aria-label="Qualifications and practice">
+            <div><dt>BDS</dt><dd>Dental surgery</dd></div>
+            <div><dt>MDS</dt><dd>Restorative dentistry</dd></div>
+            <div><dt>{profiles.filter(Boolean).length}</dt><dd>Dentists on the team</dd></div>
+            <div><dt>{care.filter(item => item.team.includes("3")).length}</dt><dd>Treatments offered</dd></div>
           </dl>
-          <dl className="careFacts">
-            <div><dt>Clinical focus</dt><dd>Crowns and bridges</dd></div>
-            <div><dt>In the chair</dt><dd>Each step explained first</dd></div>
-            <div><dt>Sees patients at</dt><dd>Luma Harbour</dd></div>
-            <div><dt>Languages</dt><dd>English and Urdu</dd></div>
+          <dl className="directorDetails" aria-label="Treatment areas">
+            {[
+              ["Clinical focus", "Crowns and bridges", "M4 18h16l2-13-6 6-4-8-4 8-6-6Z M5 21h14"],
+              ["Repairs", "Fillings", "M12 3v18M3 12h18M6 6l12 12M6 18 18 6"],
+              ["Replacement", "Implants", "M5 3h14v6H5z M9 9l2 12h2l2-12M8 14l8-2M9 18l6-2"],
+              ["Cosmetic care", "Whitening, veneers and smile makeovers", "M10 4Q10 13 2 13Q10 13 10 22Q10 13 18 13Q10 13 10 4ZM19 2v6m-3-3h6"],
+            ].map(([label, value, path]) => (
+              <div key={label}>
+                <dt><svg aria-hidden="true" viewBox="0 0 24 24"><path d={path} /></svg>{label}</dt>
+                <dd>{value}</dd>
+              </div>
+            ))}
           </dl>
           <div className="pair">
             <button className="pill primary" data-book="7" data-doc="3">
@@ -126,7 +126,7 @@ export function FaqSection() {
           <h2 id="faq-title">
             Before <em>your visit.</em>
           </h2>
-          <div className="questionProgress"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22"/><circle cx="25" cy="25" r="22" pathLength="100" strokeDasharray="100" strokeDashoffset={75-active*25}/></svg> Question {active+1} of 4</div>
+          <div className="questionProgress"><svg viewBox="0 0 50 50" aria-hidden="true"><circle cx="25" cy="25" r="22"/><circle cx="25" cy="25" r="22" pathLength="100" strokeDasharray="100" strokeDashoffset={75-active*25}/></svg> {active < 0 ? "4 questions" : "Question " + (active + 1) + " of 4"}</div>
           <a className="guide-row" href="/visit/first-visit/">
             <span className="reader" aria-hidden="true">
               <img loading="lazy" src="/assets/editorial.webp" alt="" />
@@ -136,7 +136,7 @@ export function FaqSection() {
             </span>
           </a>
         </div>
-        <div data-in="" onToggleCapture={e=>{if(e.target.open)setActive([...e.currentTarget.children].indexOf(e.target))}}>
+        <div data-in="" onToggleCapture={e => setActive([...e.currentTarget.children].findIndex(item => item.open))}>
           <details open name="faq-home">
             <summary>What should I bring to my first visit?</summary>
             <div>

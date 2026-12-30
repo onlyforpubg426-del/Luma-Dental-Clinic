@@ -17,6 +17,7 @@ export default function TreatmentStage({ selected, group }) {
     const canvas = root.querySelector("canvas");
     const hero = document.querySelector(".iceHero");
     const reduce = reducedMotion();
+    const compact = matchMedia("(max-width: 850px)");
     const events = new AbortController();
     const { signal } = events;
     let visible = false,
@@ -35,14 +36,17 @@ export default function TreatmentStage({ selected, group }) {
     let progress = null,
       previousFrame = 0;
     function draw(now) {
+      const scrollOnly = !dirty;
+      dirty = false;
       pending = 0;
       if (!visible) return;
       const box = root.parentElement.getBoundingClientRect();
       const still = paused();
+      const prior = progress;
       const target = still
         ? 0
         : clamp(
-            (innerHeight * 0.58 - box.top) /
+            (innerHeight * (compact.matches ? 0.42 : 0.58) - box.top) /
               Math.max(1, box.height - root.offsetHeight * 0.6),
           );
       // Ease only the scroll sequence. Selection and manual rotation stay direct.
@@ -50,6 +54,7 @@ export default function TreatmentStage({ selected, group }) {
       previousFrame = now;
       if (
         still ||
+        compact.matches ||
         category ||
         choice !== null ||
         progress === null ||
@@ -61,6 +66,9 @@ export default function TreatmentStage({ selected, group }) {
         progress = target + lag * Math.exp(-elapsed / 305);
         schedule();
       }
+      // Ignore scroll ticks that leave the preview unchanged. The first
+      // frame, a resize, selection or rotation always repaints.
+      if (scrollOnly && prior === progress && model) return;
       const index =
         progress < 0.35 ? 0 : progress < 0.62 ? 1 : progress < 0.84 ? 2 : 3;
       const next =
@@ -101,7 +109,9 @@ export default function TreatmentStage({ selected, group }) {
       );
       root.classList.add("rendered");
     }
-    function schedule() {
+    let dirty = true;
+    function schedule(event) {
+      if (event?.type !== "scroll") dirty = true;
       if (!pending && visible) pending = requestAnimationFrame(draw);
     }
     function rotate(step) {
@@ -133,15 +143,20 @@ export default function TreatmentStage({ selected, group }) {
         if (!visible) progress = null;
         schedule();
       },
-      { rootMargin: "280px" },
+      { rootMargin: "0px 0px 280px" },
     );
     observer.observe(root);
     const resize = new ResizeObserver(schedule);
     resize.observe(root.parentElement);
     resize.observe(canvas);
-    const pause = new MutationObserver(schedule);
+    function syncMotion() {
+      // The unpinned preview can be offscreen when the preference changes.
+      if (paused()) root.classList.remove("rendered");
+      schedule();
+    }
+    const pause = new MutationObserver(syncMotion);
     pause.observe(hero, { attributes: true, attributeFilter: ["data-paused"] });
-    reduce.addEventListener("change", schedule, { signal });
+    reduce.addEventListener("change", syncMotion, { signal });
     window.addEventListener("scroll", schedule, { passive: true, signal });
     canvas.addEventListener(
       "pointerdown",

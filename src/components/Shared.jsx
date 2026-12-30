@@ -67,7 +67,7 @@ export function Footer({ locationHome, menu }) {
             <a href="/faq/">FAQs</a><a href="/#articles">Guides</a>
           </details>
           <a className="footPlan" href="/costs/">
-            <img src="/assets/ice-molar.png" loading="lazy" alt="" />
+            <img src="/assets/ice-molar-720.webp" crossOrigin="anonymous" loading="lazy" alt="" />
             <span>
               Explore the 3D
               <br />
@@ -93,7 +93,7 @@ export function Footer({ locationHome, menu }) {
           <small>© 2026 Luma Dental</small>
           <a href="#home">Back to top ↑</a>
         </div>
-        <div className="gumline" aria-hidden="true"><svg viewBox="0 0 1440 175" preserveAspectRatio="none"><path fill="#cceefe" d="M0 100 Q110 50 260 100 T530 98 T810 90 T1100 74 Q1210 125 1330 65 T1440 69V175H0Z"/><path fill="#80c9f3" d="M0 110 Q110 60 260 110 T530 108 T810 100 T1100 84 Q1210 135 1330 75 T1440 79V175H0Z"/><path fill="#1586ce" d="M0 130 Q110 80 260 130 T530 128 T810 120 T1100 104 Q1210 155 1330 95 T1440 99V175H0Z"/></svg><img src="/assets/ice-molar.png" alt="" loading="lazy"/></div>
+        <div className="gumline" aria-hidden="true"><svg viewBox="0 0 1440 175" preserveAspectRatio="none"><path fill="#cceefe" d="M0 100 Q110 50 260 100 T530 98 T810 90 T1100 74 Q1210 125 1330 65 T1440 69V175H0Z"/><path fill="#80c9f3" d="M0 110 Q110 60 260 110 T530 108 T810 100 T1100 84 Q1210 135 1330 75 T1440 79V175H0Z"/><path fill="#1586ce" d="M0 130 Q110 80 260 130 T530 128 T810 120 T1100 104 Q1210 155 1330 95 T1440 99V175H0Z"/></svg><img src="/assets/ice-molar-720.webp" crossOrigin="anonymous" alt="" loading="lazy"/></div>
       </footer>
     </>
   );

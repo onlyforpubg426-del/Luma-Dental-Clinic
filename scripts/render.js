@@ -16,7 +16,7 @@ function pageHints(page) {
       ...(chunk.css || []).map(
         (file) => '<link rel="stylesheet" href="/' + file + '">',
       ),
-      '<link rel="modulepreload" fetchpriority="high" crossorigin href="/' +
+      '<link rel="modulepreload" crossorigin href="/' +
         chunk.file +
         '">',
       ...(chunk.imports || []).map(links),
@@ -67,7 +67,8 @@ for (const [path, route] of Object.entries(routes)) {
   const preload = body.match(/^(?:<link [^>]+>)+/)?.[0] || "";
   const poster =
     path === "/"
-      ? '<link rel="preload" as="image" href="/assets/ice-molar.png" fetchpriority="high">'
+      ? '<link rel="preload" crossorigin as="image" media="(max-width: 760px)" href="/assets/ice-molar-720.webp" fetchpriority="high">' +
+        '<link rel="preload" crossorigin as="image" media="(width > 760px)" href="/assets/ice-molar.webp" fetchpriority="high">'
       : "";
   const motion =
     path === "/"
@@ -76,9 +77,10 @@ for (const [path, route] of Object.entries(routes)) {
         '">'
       : "";
   const html = (path === "/" ? landing : shell)
+    .replace("</title>", "</title>" + poster)
     .replace(
       '<link rel="icon"',
-      pageHints(route.page) + poster + '<link rel="icon"',
+      pageHints(route.page) + '<link rel="icon"',
     )
     .replace("</head>", motion + preload + "</head>")
     .replace(

@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from "react";
 import { care, groups } from "../data/catalog";
+const mobileNav = "(max-width: 980px)";
 const links = [
   ["treatments", "Treatments"],
   ["team", "Our team"],
@@ -10,6 +11,7 @@ const links = [
 ];
 export default function Header({ home, menu, setMenu }) {
   const [catalog, show] = useState(false),
+    [compact, setCompact] = useState(false),
     [scroll, setScroll] = useState(false);
   const navRef = useRef(),
     search = useRef(),
@@ -18,10 +20,20 @@ export default function Header({ home, menu, setMenu }) {
   function highlight(item) {
     const nav = navRef.current,
       more = trigger.current;
-    if (matchMedia("(max-width: 980px)").matches) return;
-    if (item === more) item = nav.firstElementChild;
+    if (matchMedia(mobileNav).matches) return;
+    if (item === more || item?.closest?.("#catalog"))
+      item = nav.firstElementChild;
     if (!item || item.parentElement !== nav || item.tagName !== "A")
-      item = nav.querySelector(":scope > a[aria-current]");
+      item =
+        more.getAttribute("aria-expanded") === "true"
+          ? nav.firstElementChild
+          : nav.querySelector(":scope > a[aria-current]");
+    if (!item?.offsetWidth) item = null;
+    // Place the first highlight immediately. Only travel between visible links.
+    nav.toggleAttribute(
+      "data-tracking",
+      !!item && nav.style.getPropertyValue("--lens") === "1",
+    );
     if (item) {
       nav.style.setProperty("--lens-x", item.offsetLeft + "px");
       nav.style.setProperty(
@@ -43,7 +55,10 @@ export default function Header({ home, menu, setMenu }) {
           "aria-current",
           a.pathname === location.pathname ? "page" : "true",
         );
-    const resize = new ResizeObserver(() => highlight());
+    for (const link of nav.querySelectorAll("#catalog details a"))
+      if (link.pathname === location.pathname)
+        link.setAttribute("aria-current", "page");
+    const resize = new ResizeObserver(() => highlight(document.activeElement));
     resize.observe(nav);
     const update = () => setScroll(scrollY > 40);
     update();
@@ -52,7 +67,23 @@ export default function Header({ home, menu, setMenu }) {
       setMenu(false);
       show(false);
     }
-    matchMedia("(max-width: 980px)").addEventListener("change", close, opt);
+    const screen = matchMedia(mobileNav);
+    setCompact(screen.matches);
+    screen.addEventListener(
+      "change",
+      (event) => {
+        const focused = document.activeElement;
+        setCompact(event.matches);
+        close();
+        if (event.matches && nav.contains(focused)) toggle.current.focus();
+        else if (
+          !event.matches &&
+          (focused === toggle.current || focused?.closest("#catalog"))
+        )
+          trigger.current.focus();
+      },
+      opt,
+    );
     document.addEventListener(
       "click",
       (e) => {
@@ -73,6 +104,7 @@ export default function Header({ home, menu, setMenu }) {
           !document.querySelector("dialog[open]")
         ) {
           e.preventDefault();
+          search.current.focus({ preventScroll: true });
           search.current.click();
         }
         if (e.key !== "Escape") return;
@@ -92,14 +124,30 @@ export default function Header({ home, menu, setMenu }) {
     };
   }, [setMenu]);
   useEffect(() => {
-    if (menu) navRef.current.firstElementChild.focus({ preventScroll: true });
+    if (menu) {
+      navRef.current.scrollTop = 0;
+      navRef.current.firstElementChild.focus({ preventScroll: true });
+    }
   }, [menu]);
   useEffect(() => {
-    if (catalog)
+    if (catalog) {
+      const panel = navRef.current.querySelector("#catalog");
+      const button = trigger.current;
+      panel.scrollTop = 0;
+      if (!menu && button.offsetParent)
+        panel.style.setProperty(
+          "--origin",
+          button.offsetLeft +
+            button.offsetWidth / 2 -
+            (button.offsetParent.offsetWidth - panel.offsetWidth) / 2 +
+            "px",
+        );
       for (const el of navRef.current.querySelectorAll("details")) {
-        el.open = !menu;
+        el.open = !menu || !!el.querySelector("[aria-current]");
         el.querySelector("summary").tabIndex = menu ? 0 : -1;
       }
+    }
+    highlight(document.activeElement);
   }, [catalog, menu]);
   return (
     <>
@@ -125,6 +173,7 @@ export default function Header({ home, menu, setMenu }) {
           ref={navRef}
           id="navigation"
           aria-label="Main"
+          inert={compact && !menu}
           onPointerOver={(e) => highlight(e.target.closest("a, button"))}
           onFocus={(e) => highlight(e.target)}
           onPointerLeave={() => highlight(document.activeElement)}
@@ -143,7 +192,12 @@ export default function Header({ home, menu, setMenu }) {
               <path d="m5 8 5 5 5-5" />
             </svg>
           </button>
-          <div className="catalog" id="catalog" hidden={!catalog}>
+          <div
+            className="catalog"
+            id="catalog"
+            hidden={!catalog}
+            inert={!catalog}
+          >
             {groups.map((g, i) => (
               <details key={g}>
                 <summary>{g}</summary>

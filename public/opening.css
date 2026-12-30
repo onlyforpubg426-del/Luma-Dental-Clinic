@@ -14,12 +14,12 @@ header {
   header:is(.scrolled,.expanded) {background:#f9fcfcbd}
 }
 .brand {
-  font:480 clamp(1.6rem,2.16vw,2.6rem)/1 var(--serif);
+  font:500 clamp(1.6rem,2.16vw,2.6rem)/1 var(--serif);
   letter-spacing:-.062em; white-space:nowrap; padding-top:.19em;
 }
 .brand img {width:1.24em; margin:-.22em .32em 0 0}
 header .brand {font-size:1.41rem; height:44px}
-header nav {gap:0; font:505 .875rem/1.35 var(--sans); letter-spacing:-.02em}
+header nav {gap:0; font:500 .875rem/1.35 var(--sans); letter-spacing:-.02em}
 header nav>a {display:flex; align-items:center; min-height:44px; white-space:nowrap; padding:0 .97em}
 header nav>a:after {display:none}
 header .pill {background:var(--ink); color:white; padding:0 1.3em; font-size:.85rem; height:42px; white-space:nowrap}
@@ -30,8 +30,13 @@ header .pill:before {background:var(--accent)}
     position:absolute; content:""; left:0; top:50%; height:38px; border-radius:28px;
     background:#ffffff96; border:1px solid #fffb; box-shadow:0 2px 9px #143f4610;
     pointer-events:none; opacity:var(--lens,0);
-    width:var(--lens-w,0); transform:translate(var(--lens-x,0),-50%);
-    transition:transform .35s var(--ease), width .35s var(--ease), opacity .2s;
+    width:100%; transform:translateY(-50%);
+    clip-path:inset(0 calc(100% - var(--lens-x,0px) - var(--lens-w,0px)) 0 var(--lens-x,0px) round 3rem);
+    transition:opacity var(--duration-feedback);
+  }
+  header nav[data-tracking]:before {
+    transition:clip-path var(--spring-indicator, var(--duration-menu) var(--ease)),
+      opacity var(--duration-feedback);
   }
   header nav>a:first-child {padding-right:0}
   header nav :is(a,button):focus-visible {outline-offset:1px; border-radius:10px}
@@ -40,16 +45,16 @@ header .pill:before {background:var(--accent)}
 .pill:hover svg {transform:translate(2px,-2px)}
 .menu {display:none}
 .catalogToggle {width:32px; height:44px; position:relative; display:grid; place-items:center}
-.catalogToggle svg {transition:rotate .32s}
+.catalogToggle svg {width:20px; transition:rotate var(--release)}
 .catalogToggle[aria-expanded=true] svg {rotate:180deg}
 .catalog {
   position:absolute; top:calc(100% + 10px); border-radius:24px; left:50%; translate:-50%; width:min(90vw,960px);
   max-height:calc(100dvh - 120px); overflow:auto; overscroll-behavior:contain;
-  background:#f9fcfc; padding:2rem; display:grid; gap:1.8rem; grid-template-columns:repeat(3,1fr);
-  box-shadow:0 18px 45px #102f3826; animation:appear .35s var(--ease);
+  background:#f9fcfc; padding:var(--space-8); display:grid; gap:1.8rem; grid-template-columns:repeat(3,1fr);
+  box-shadow:var(--shadow-menu);
 }
 .catalog details {border:none}
-.catalog summary {font:440 1.55rem/1.1 var(--serif); border-bottom:1px solid var(--line); padding:0 0 .5em; margin-bottom:.5em}
+.catalog summary {font:500 1.55rem/1.1 var(--serif); border-bottom:1px solid var(--line); padding:0 0 .5em; margin-bottom:.5em}
 .catalog a {display:block; width:fit-content; padding:.4em 0}
 .catalog>a {font-weight:600}
 @media(min-width:981px){
@@ -62,7 +67,7 @@ header .pill:before {background:var(--accent)}
   header .pill {margin-left:auto; padding:0 1.08em; font-size:.81rem; height:40px; gap:.4em}
   header .pill svg {width:1em; height:1em}
   .menu {display:grid; align-content:center; justify-content:center; width:44px; height:44px; gap:5px; margin-left:1px}
-  .menu span {width:19px; height:1.6px; background:currentColor; transition:transform .35s}
+  .menu span {width:19px; height:1.6px; background:currentColor; transition:transform var(--release)}
   .expanded .menu span:first-child {transform:translateY(3.3px) rotate(45deg)}
   .expanded .menu span:last-child {transform:translateY(-3.3px) rotate(-45deg)}
   html:has(header.expanded){overflow:hidden}
@@ -72,11 +77,9 @@ header .pill:before {background:var(--accent)}
     border-radius:26px; border:1px solid #fffc; box-shadow:0 15px 38px #102f382b;
     align-items:stretch; flex-direction:column; background:#f9fcfc;
   }
-  header.expanded nav {display:flex; animation:appear .24s var(--ease)}
-  header nav>a {font:380 clamp(1.6rem,6.9vw,2rem)/1.1 var(--serif); letter-spacing:-.045em; height:clamp(51px,9svh,66px); padding:.16em 0 0; flex:none; border-bottom:1px solid var(--line); animation:settle .48s var(--ease) backwards}
+  header.expanded nav {display:flex}
+  header nav>a {font:400 clamp(1.6rem,6.9vw,2rem)/1.1 var(--serif); letter-spacing:-.045em; height:clamp(51px,9svh,66px); padding:.16em 0 0; flex:none; border-bottom:1px solid var(--line)}
   header nav>a:after {display:none}
-  header nav>a:nth-of-type(n+3) {animation-delay:.06s}
-  header nav>a:nth-of-type(n+5) {animation-delay:.12s}
   .catalogToggle {position:absolute; right:22px; top:calc(10px + clamp(25.5px,4.5svh,33px) - 22px); margin:0; width:44px; border:1px solid var(--line); border-radius:50%}
   .catalog {position:static; translate:0; display:block; width:auto; padding:.8em 0; background:transparent; box-shadow:none; overflow:visible; max-height:none}
   .catalog summary {font:500 1.12rem/1.3 var(--sans); letter-spacing:-.03em; padding:.8em .1em}
@@ -101,16 +104,16 @@ header :focus-visible {outline-offset:1px}
 .scene video { object-fit:cover; object-position:var(--film-position); }
 .copy {position:relative; margin-left:var(--gutter); padding:4.5rem 0 6rem; pointer-events:none}
 .copy h1 {
-  font:395 clamp(3.75rem,min(6.52vw,13svh),12rem)/.9 var(--serif);
+  font:400 clamp(3.75rem,min(6.52vw,13svh),12rem)/.9 var(--serif);
   font-variation-settings:"opsz" 48; letter-spacing:-.048em; margin:0 0 0 -.04em;
 }
 .copy h1>span {display:block; overflow:clip; padding:.13em .14em .24em 0; margin:-.13em 0 -.24em 0; white-space:nowrap}
 .copy h1 span span,.copy h1 em {display:inline-block; padding-right:.045em}
-.copy h1 em {font-weight:370; letter-spacing:-.045em}
+.copy h1 em {font-weight:400; letter-spacing:-.045em}
 .smile-line {display:block; width:42%; margin:.3em 0 0 31%; height:auto; stroke:var(--lime); stroke-width:4.1; stroke-dasharray:1}
-.copy p {font-size:clamp(1rem,1.28vw,1.55rem); width:28vw; max-width:20em; margin:1.1em 0 0; color:#102f40; font-weight:490; line-height:1.48; text-wrap:balance}
+.copy p {font-size:clamp(1rem,1.28vw,1.55rem); width:28vw; max-width:20em; margin:1.1em 0 0; color:#102f40; font-weight:500; line-height:1.48; text-wrap:balance}
 .scroll,.player {position:absolute; bottom:5%; height:46px}
-.scroll {left:var(--gutter); gap:.9em; font-weight:540; font-size:.91rem}
+.scroll {left:var(--gutter); gap:.9em; font-weight:500; font-size:.91rem}
 .scroll svg {width:40px; height:40px; border-radius:50%; padding:10px; border:1px solid #102f3866; transition:transform .4s var(--ease),background .3s}
 .scroll:hover svg {transform:translateY(4px); background:var(--paper)}
 .player {width:46px; right:var(--gutter); display:grid; place-items:center; border-radius:50%; background:#f8fcffba; backdrop-filter:blur(12px); transition:background .3s}
@@ -123,7 +126,7 @@ header :focus-visible {outline-offset:1px}
 @keyframes orbit{to{transform:rotate(360deg)}}
 @keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
 .book{position:absolute;left:32%;bottom:5%;width:clamp(120px,min(11.2vw,18svh),184px);aspect-ratio:1;display:grid;place-items:center;background:var(--lime);color:var(--ink);border-radius:50%;box-shadow:0 9px 32px #00253617;transition:scale .5s var(--ease),translate .42s var(--ease);animation:settle .95s .54s var(--ease) backwards}
-.book .ring {width:100%; height:100%; position:absolute; fill:currentColor; stroke:none; font-weight:610; font-size:13px; letter-spacing:.3px; animation:orbit 42s linear infinite}
+.book .ring {width:100%; height:100%; position:absolute; fill:currentColor; stroke:none; font-weight:600; font-size:13px; letter-spacing:.3px; animation:orbit 42s linear infinite}
 .date-icon{width:30%;height:30%;stroke-width:1.4;transition:rotate .55s var(--ease)}
 .book:hover{scale:1.055}
 .book:active{scale:.98}
@@ -140,7 +143,7 @@ header :focus-visible {outline-offset:1px}
 .spot a{position:absolute;bottom:100%;left:50%;translate:-50%;width:max-content;max-width:230px;border-radius:18px;padding:1rem 1.2rem;background:var(--paper);box-shadow:0 10px 40px #00253629;visibility:hidden;opacity:0;transform:translateY(6px);transition:opacity .25s,transform .35s var(--ease),visibility .25s}
 .spot.open a{visibility:visible;opacity:1;transform:none}
 .spot strong,.spot a span{display:block}
-.spot strong{font-weight:610}
+.spot strong{font-weight:600}
 .spot a span{font-size:.875rem;margin-top:.15rem}
 .spot a:hover strong{text-decoration:underline;text-underline-offset:4px}
 .spot.right a{left:auto;right:0;translate:0}
@@ -169,8 +172,8 @@ header :focus-visible {outline-offset:1px}
   .hero {min-height:max(498px,100svh); align-items:start; justify-content:center}
   .scene { --film-position: 52% 50%; }
   .copy {margin:0; text-align:center; padding:max(88px,15.4svh) 0 0}
-  .copy h1 {margin:0; font-size:min(15.4vw,10.4svh,6rem); font-weight:420}
-  .copy h1 em {font-weight:395}
+  .copy h1 {margin:0; font-size:min(15.4vw,10.4svh,6rem); font-weight:400}
+  .copy h1 em {font-weight:400}
   .copy h1>span {padding-inline: .14em}
   .copy p,.scroll {display:none}
   .smile-line {width:36%; margin:.4em auto 0}

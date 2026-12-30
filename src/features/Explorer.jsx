@@ -1,6 +1,7 @@
 import { useEffect, useImperativeHandle, useRef, useState } from "react";
 import { care, groups, profiles } from "../data/catalog";
 import TreatmentArt from "../components/TreatmentArt";
+import Dialog from "../components/Dialog";
 
 function cost(amount) {
   return (amount * 1000).toLocaleString("en-US");
@@ -109,7 +110,7 @@ export default function Explorer({ ref }) {
   const first = care[selected[0]];
   const comparing = selected.length === 2;
   return (
-    <dialog
+    <Dialog
       ref={dialog}
       className="explorer"
       aria-labelledby="exploreTitle"
@@ -214,6 +215,6 @@ export default function Explorer({ ref }) {
             </div>
           </>
         ))}
-    </dialog>
+    </Dialog>
   );
 }

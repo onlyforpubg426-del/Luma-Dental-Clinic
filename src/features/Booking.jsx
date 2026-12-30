@@ -1,3 +1,4 @@
+import Dialog from "../components/Dialog";
 import {BranchTabs,useClinic} from "./Clinics";
 import { useState, useRef, useEffect, useImperativeHandle } from "react";
 import { care, profiles } from "../data/catalog";
@@ -7,7 +8,7 @@ export default function Booking({ ref }) {
     heading = useRef(),
     reason = useRef();
   const [data, set] = useState({}),
-    [summary, review] = useState("");
+    [summary, review] = useState(null);
   useImperativeHandle(ref, () => ({
     open(i, d) {
       const now = new Date();
@@ -24,7 +25,7 @@ export default function Booking({ ref }) {
           .toISOString()
           .slice(0, 10),
       });
-      review("");
+      review(null);
       dialog.current.showModal();
       dialog.current.scrollTop = 0;
     },
@@ -44,17 +45,17 @@ export default function Booking({ ref }) {
           dateStyle: "full",
         }),
         slot?.time||data.time,
-      ].join("\n"),
+      ],
     );
     dialog.current.scrollTop = 0;
   }
   return (
-    <dialog
+    <Dialog
       id="booking"
       aria-labelledby="booking-title"
       ref={dialog}
       onClose={() => {
-        review("");
+        review(null);
         set({});
       }}
     >
@@ -74,11 +75,10 @@ export default function Booking({ ref }) {
         Booking preview
       </div>
       <h2 id="booking-title">
-        Plan <em>your visit.</em>
+        {summary ? "Review your visit" : "Plan your visit"}
       </h2>
       <p>
-        Review your choices here. This preview doesn’t check availability, send
-        details or reserve a time.
+        This is a preview. No details are sent and no time is reserved.
       </p>
       <form autoComplete="off" onSubmit={submit} hidden={!!summary}>
         <BranchTabs label="Choose a clinic for this visit"/>
@@ -99,7 +99,7 @@ export default function Booking({ ref }) {
           </select>
         </label>
         <label>
-          Matching dentist · sample profiles
+          Dentist preference
           <select
             name="dentist"
             value={data.doc || ""}
@@ -145,17 +145,24 @@ export default function Booking({ ref }) {
         <h3 ref={heading} tabIndex="-1">
           Your appointment preferences
         </h3>
-        <p id="selection">{summary}</p>
+        <dl id="selection">
+          {summary?.map((value, i) => (
+            <div key={i}>
+              <dt>{["Clinic", "Visit", "Dentist", "Date", "Time"][i]}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
+        </dl>
         <button
           className="pill primary close-review"
           onClick={() => dialog.current.close()}
         >
           Finish preview
         </button>
-        <button className="text-link edit" onClick={() => review("")}>
+        <button className="text-link edit" onClick={() => review(null)}>
           Edit preferences
         </button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

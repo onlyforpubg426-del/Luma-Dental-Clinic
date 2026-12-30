@@ -17,11 +17,11 @@ export function PlannerHeading() {
     <div className="rise plannerHeading">
       <div>
         <small>Treatment planner</small>
-        <h2>Plan your dental treatment</h2>
+        <h2>Plan your treatment</h2>
       </div>
       <p>
-        Choose a goal, treatment and clinic to preview your timeline, dentists
-        and estimated cost.
+        Choose a treatment to see a sample cost. You can change any choice
+        before planning a visit.
       </p>
     </div>
   );
@@ -250,7 +250,7 @@ export default function TreatmentPlanner({ ref }) {
           ))}
         </div>
         <div className="planMethod">
-          <StepTitle number="02">Preferred method</StepTitle>
+          <h4 className="methodLabel">Choose a treatment</h4>
           <div
             className="methodOptions"
             role="group"
@@ -288,8 +288,6 @@ export default function TreatmentPlanner({ ref }) {
           <div className="unitCost">
             {rate} <span>per {s.unit.toLowerCase()}</span>
           </div>
-          <StepTitle number="03">Preferred clinic</StepTitle>
-          <BranchTabs label="Planner branch" />
           <a href="#estimate" className="jumpEstimate">
             View estimate ↓
           </a>
@@ -297,11 +295,13 @@ export default function TreatmentPlanner({ ref }) {
       </div>
       <div className="model">
         <div className="spread">
-          <StepTitle number="04">
-            {perTooth ? "Select teeth" : "Explore teeth"}
+          <StepTitle number="02">
+            {perTooth ? "Choose teeth" : "Explore teeth"}
           </StepTitle>
           <button
             className="view"
+            aria-controls="tooth-chart"
+            aria-expanded={chart}
             hidden={!ready}
             onClick={() => toggle(!chart)}
           >
@@ -321,6 +321,7 @@ export default function TreatmentPlanner({ ref }) {
           </button>
           <button
             className="clear"
+            disabled={!selected.size}
             onClick={() => {
               set(new Set());
               describe(0);
@@ -331,7 +332,7 @@ export default function TreatmentPlanner({ ref }) {
         </div>
         <p className="modelPrompt">
           {perTooth
-            ? "Select or remove teeth to update the estimate."
+            ? "Tap a tooth to add or remove it. Your estimate updates as you go."
             : "Optional. This fee is per " +
               s.unit.toLowerCase() +
               ", so selecting teeth won’t change it."}
@@ -359,9 +360,16 @@ export default function TreatmentPlanner({ ref }) {
               </button>
             ))}
           </div>
-          <small>360° · Drag to rotate · Tap to select or remove</small>
+          <small>Drag to rotate · Tap to select</small>
         </div>
-        <div className="teeth chart" hidden={!chart} ref={box}>
+        <div
+          className="teeth chart"
+          id="tooth-chart"
+          role="group"
+          aria-label="Adult teeth by FDI number"
+          hidden={!chart}
+          ref={box}
+        >
           {nums.map((n) => (
             <button
               key={n}
@@ -377,9 +385,11 @@ export default function TreatmentPlanner({ ref }) {
           ))}
         </div>
         <div className="toothInfo" aria-live="polite">
-          {last ? label(last) : "Select a tooth to see its name"}
+          {last
+            ? label(last).split(" · ").reverse().join(" · ")
+            : "Select a tooth to see its name"}
         </div>
-        <div className="picked">
+        <div className="picked" aria-label="Selected teeth" role="group">
           {[...selected].map((n) => (
             <button
               key={n}
@@ -394,13 +404,64 @@ export default function TreatmentPlanner({ ref }) {
           ))}
         </div>
       </div>
-      <div className="result" id="estimate" tabIndex="-1" aria-live="polite">
-        <h3 className="planStep">
-          Result <small>Sample estimates</small>
-        </h3>
-        <PlanMetrics level={level} duration={duration} />
-        <div className="planTeam">
-          <b>Matching dentists</b>
+      <div className="result" id="estimate" tabIndex="-1">
+        <StepTitle number="03">Your estimate</StepTitle>
+        <div className="quotePanel">
+          <div
+            aria-live="polite"
+            aria-atomic="true"
+            className={"price" + (total.length > 19 ? " longPrice" : "")}
+          >
+            <small>Sample cost · PKR</small>
+            <strong key={total}>{total}</strong>
+            <div className="costLine">
+              <span>{s.name}</span>
+              <span>· {basis}</span>
+            </div>
+            {extra && mult > 0 && (
+              <div className="costLine">
+                <span>Consultation included</span>
+                <span>PKR 2,500</span>
+              </div>
+            )}
+          </div>
+          <label className="extra">
+            <input
+              type="checkbox"
+              checked={extra}
+              onChange={(e) => consult(e.target.checked)}
+            />
+            <span>Add consultation</span>
+            <span>+ PKR 2,500</span>
+          </label>
+        </div>
+        <h4 className="methodLabel">Choose a clinic</h4>
+        <BranchTabs label="Planner branch" />
+        <button className="pill primary" data-book={id}>
+          Plan a visit ↗
+        </button>
+        <Contacts
+          quote={
+            "I would like a written quote for " +
+            s.name.toLowerCase() +
+            " at Luma " +
+            clinic.name +
+            ". My sample plan covers " +
+            basis +
+            "."
+          }
+        />
+        <details className="planMore">
+          <summary>Steps and timing</summary>
+          <ol className="phaseList" key={id}>
+            {s.steps.map((v) => (
+              <li key={v}>{v}</li>
+            ))}
+          </ol>
+          <PlanMetrics level={level} duration={duration} />
+        </details>
+        <details className="planMore planTeam">
+          <summary>Matching dentists</summary>
           <p className="matches">
             {[...s.team].map((d) => (
               <a key={d} href={"/team/" + d + "/"}>
@@ -416,59 +477,10 @@ export default function TreatmentPlanner({ ref }) {
               </a>
             ))}
           </p>
-        </div>
-        <div className="planBreakdown">
-          <div className="planPhases">
-            <b>Your plan</b>
-            <ol className="phaseList" key={id}>
-              {s.steps.map((v) => (
-                <li key={v}>{v}</li>
-              ))}
-            </ol>
-          </div>
-          <div className="quotePanel">
-            <div className={"price" + (total.length > 19 ? " longPrice" : "")}>
-              <small>Sample total · PKR</small>
-              <strong key={total}>{total}</strong>
-              <div className="costLine">
-                <span>{s.name}</span>
-                <span>{basis}</span>
-              </div>
-              {extra && mult > 0 && (
-                <div className="costLine">
-                  <span>Consultation included</span>
-                  <span>PKR 2,500</span>
-                </div>
-              )}
-            </div>
-            <label className="extra">
-              <input
-                type="checkbox"
-                checked={extra}
-                onChange={(e) => consult(e.target.checked)}
-              />
-              <span>Add consultation</span>
-              <span>+ PKR 2,500</span>
-            </label>
-          </div>
-        </div>
-        <button className="pill primary" data-book={id}>
-          Plan a visit ↗
-        </button>
-        <Contacts
-          quote={
-            "I would like a written quote for " +
-            s.name.toLowerCase() +
-            " at Luma " +
-            clinic.name +
-            ". My sample plan covers " +
-            basis +
-            "."
-          }
-        />
+        </details>
         <small>
-          Fictional dentists and sample figures. This is not a clinical
-          assessment.
+          Sample fees and fictional profiles. A dentist can confirm your
+          treatment and cost at a visit.
         </small>
       </div>
     </div>

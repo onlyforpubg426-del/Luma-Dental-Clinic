@@ -34,8 +34,10 @@ export default function TreatmentDetail({ route }) {
             PKR {(s.lo * 1000).toLocaleString("en-US")} –{" "}
             {(s.hi * 1000).toLocaleString("en-US")} ↗
           </a>
-          {book}
-          <button data-explore={i} className="compareLink" aria-haspopup="dialog">Compare treatments</button>
+          <div className="careActions">
+            {book}
+            <button data-explore={i} className="compareLink" aria-haspopup="dialog">Compare treatments</button>
+          </div>
         </div>
         <TreatmentArt className="careImage" id={i}/>
       </div>

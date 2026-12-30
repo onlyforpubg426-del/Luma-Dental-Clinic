@@ -27,19 +27,17 @@ try {
     await page.goto(server.resolvedUrls.local[0]);
     await page.waitForSelector(".directorWrap.staged", { state: "attached" });
     const view = async (sel, p, name) => {
-      await page
-        .locator(sel)
-        .evaluate(
-          (el, n) =>
-            window.scrollTo({
-              top:
-                scrollY +
-                el.getBoundingClientRect().top +
-                n * (el.offsetHeight - innerHeight),
-              behavior: "instant",
-            }),
-          p,
-        );
+      await page.locator(sel).evaluate(
+        (el, n) =>
+          window.scrollTo({
+            top:
+              scrollY +
+              el.getBoundingClientRect().top +
+              n * (el.offsetHeight - innerHeight),
+            behavior: "instant",
+          }),
+        p,
+      );
       await page.waitForTimeout(680);
       await page.screenshot({
         path: "reports/" + name + width + ".jpg",
@@ -53,30 +51,58 @@ try {
       document.documentElement.scrollWidth,
     ]);
     console.log(width, stats);
-    if (stats[0] !== "journey staged") errors.push("no tour " + width);
+    assert.equal(stats[3], width);
+    assert.equal(stats[0], height <= 600 ? "journey" : "journey staged");
+    if (width < 600) {
+      await page.waitForSelector(".iceArt.rendered");
+      await view(".iceHero", 1, "heroScroll");
+      const facts = page.locator(".heroFacts");
+      assert(await facts.isVisible());
+      assert.equal(await facts.evaluate(el => getComputedStyle(el).opacity), "1");
+    }
     await view(".directorWrap", 0, "intro");
     await view(".journey", 0.5, "stop");
-    if (width === 365 || width === 390) {
-      if (stats[0] === "journey staged") {
-        await page.locator(".tourNav button").last().tap();
-        await page.waitForTimeout(1250);
-        await page.screenshot({ path: "reports/last" + width + ".jpg" });
-        assert.equal(
-          await page
-            .locator(".tourNav button")
-            .last()
-            .getAttribute("aria-current"),
-          "step",
-        );
-        await view(".journey", 0.01, "start");
-        assert.equal(
-          await page
-            .locator(".tourNav button")
-            .first()
-            .getAttribute("aria-current"),
-          "step",
-        );
+    if (height <= 600) {
+      // Short phones keep all three actions in normal reading order.
+      assert.equal(
+        await page.locator(".tourTrack article:not([inert])").count(),
+        3,
+      );
+      for (const step of [2, 0]) {
+        await page.locator(".tourNav button").nth(step).tap();
+        await page.waitForFunction((index) => {
+          const action = document.querySelector("#moment-" + index + " a");
+          const rect = action.getBoundingClientRect();
+          return (
+            document.activeElement === action &&
+            rect.top >=
+              document.querySelector("header").getBoundingClientRect().bottom &&
+            rect.bottom <= innerHeight
+          );
+        }, step);
+        await page.screenshot({
+          path: "reports/" + (step ? "last" : "start") + width + ".jpg",
+        });
       }
+    } else if (width === 390) {
+      await page.locator(".tourNav button").last().tap();
+      await page.waitForTimeout(1250);
+      await page.screenshot({ path: "reports/last" + width + ".jpg" });
+      assert.equal(
+        await page
+          .locator(".tourNav button")
+          .last()
+          .getAttribute("aria-current"),
+        "step",
+      );
+      await view(".journey", 0.01, "start");
+      assert.equal(
+        await page
+          .locator(".tourNav button")
+          .first()
+          .getAttribute("aria-current"),
+        "step",
+      );
     }
     await view(".planner", 0, "plan");
     await page

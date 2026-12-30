@@ -20,12 +20,12 @@ try {
       viewport: { width, height },
       deviceScaleFactor: scale,
       hasTouch: width < 600,
-      reducedMotion: "reduce",
+      reducedMotion: process.argv.includes("--motion") ? "no-preference" : "reduce",
     });
     page.on("pageerror", (e) => errors.push(String(e)));
     for (const [route, entry] of Object.entries(routes)) {
       if (
-        (width === 390 || process.argv.includes("--quick")) &&
+        process.argv.includes("--quick") &&
         route !== "/" &&
         route !== "/costs/"
       )
@@ -44,7 +44,7 @@ try {
           y < document.body.scrollHeight + innerHeight;
           y += Math.round(innerHeight * 0.76)
         ) {
-          window.scrollTo(0, y);
+          window.scrollTo({top:y,behavior:"instant"});
           await frame();
           stops++;
           if (
@@ -62,7 +62,9 @@ try {
             !b.width ||
             b.right < 0 ||
             b.left > innerWidth ||
-            el.closest(".track")
+            !el.checkVisibility() ||
+            el.closest(".track,.tourTrack") ||
+            (el.closest("details:not([open])") && !el.matches("summary"))
           )
             continue;
           if (

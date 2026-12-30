@@ -13,6 +13,15 @@ try {
   const page = await browser.newPage();
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => {
+    window.addEventListener("pagereveal", (event) => {
+      window.transitionStarted = !!event.viewTransition;
+      event.viewTransition?.finished.then(() => {
+        window.transitionFinished = true;
+      });
+    });
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   page.setDefaultTimeout(10000);
   await page.goto(server.resolvedUrls.local[0]);
   await page.waitForSelector("html[data-hydrated]", { state: "attached" });
@@ -68,9 +77,10 @@ try {
   await page.waitForFunction(
     () => document.querySelector("#method")?.value === "10",
   );
-  // Let the cross-document fade finish before starting a second navigation.
-  await page.waitForLoadState("load");
-  await page.waitForTimeout(500);
+  // The incoming document must also opt in, even for a deep link.
+  await page.waitForFunction(() => window.transitionStarted !== undefined);
+  assert.equal(await page.evaluate(() => window.transitionStarted), true);
+  await page.waitForFunction(() => window.transitionFinished);
   await page.goto(server.resolvedUrls.local[0] + "smile-gallery/");
   await page.waitForSelector("html[data-hydrated]", { state: "attached" });
   await page.locator(".playCompare").click();
@@ -84,6 +94,10 @@ try {
   await input.fill("checkup");
   await input.press("Enter");
   assert.equal(await explorer.locator("h3").innerText(), "Checkups");
+  await explorer.locator(".priceLink").click();
+  await page.waitForURL("**/costs/**");
+  await page.waitForFunction(() => window.transitionStarted !== undefined);
+  assert.equal(await page.evaluate(() => window.transitionStarted), false);
   assert.deepEqual(errors, []);
   console.log(
     "Responsive hero, treatment search, comparison, booking, costs and gallery reveal passed",

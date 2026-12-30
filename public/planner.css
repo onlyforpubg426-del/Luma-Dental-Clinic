@@ -1,5 +1,5 @@
 body main #planner {
-  padding: clamp(32px, 4vw, 86px) 4vw;
+  padding: var(--pageGap) var(--gutter);
   background: white;
   color: var(--ink);
 }
@@ -8,7 +8,7 @@ body main #planner {
   justify-content: space-between;
   align-items: end;
   gap: 1.5rem;
-  margin-bottom: 2vw;
+  margin-bottom: clamp(1.5rem, 3vw, 3.5rem);
 }
 #planner .plannerHeading small {
   text-transform: uppercase;
@@ -17,7 +17,12 @@ body main #planner {
   color: var(--accent);
 }
 #planner .plannerHeading small:before {
-  content: "✳";
+  content: "";
+  display: inline-block;
+  width: 2.4em;
+  height: 2px;
+  background: var(--aqua);
+  vertical-align: middle;
   margin-right: 0.6em;
 }
 #planner .plannerHeading h2 {
@@ -36,33 +41,41 @@ body main #planner {
   --gap: clamp(10px, 0.85vw, 20px);
   --space-in: clamp(14px, 1.3vw, 32px);
   grid-template-columns: minmax(0, 24.3fr) minmax(0, 41fr) minmax(0, 32.7fr);
-  gap: var(--gap);
-  padding: var(--gap);
-  border-radius: 2rem;
-  border: 1px solid var(--line);
-  box-shadow: 0 26px 65px #1332540c;
+  gap: clamp(1.3rem, 2.5vw, 4rem);
+  margin-inline: 0;
+  padding: 0;
+  border: none;
+  background: white;
+  box-shadow: none;
+  align-items: start;
   font-size: clamp(0.93rem, 1.03vw, 1.28rem);
 }
 #planner .planner > div {
   grid-column: auto;
   grid-row: auto;
-  border: 1px solid var(--line);
-  border-radius: 1.4rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
   background: white;
 }
-#planner .planner :is(.model, .result) {
+#planner .planner .model {
+  padding: var(--space-in);
+  border-radius: var(--curve);
   background: var(--pool);
-  border-color: var(--line);
+}
+@media (min-width: 851px) {
+  #planner .planner :is(.choices, .result) { padding-top: var(--space-in) }
 }
 #planner .planner .planStep {
-  font: 500 clamp(1.12rem, 1.24vw, 1.7rem)/1.2 var(--sans);
+  font: 600 clamp(1.15rem, 1.4vw, 1.7rem)/1.2 var(--sans);
   letter-spacing: -0.035em;
   gap: 0.5em;
   align-items: baseline;
 }
 #planner .planner .planStep span {
   display: inline;
-  background: none;
+  background: transparent;
   color: var(--accent);
   width: auto;
   height: auto;
@@ -80,19 +93,19 @@ body main #planner {
   gap: 0.25rem;
 }
 #planner .planHead .reset {
-  font-size: 0.78rem;
+  font-size: .88rem;
+  min-height: 44px;
   padding: 0;
   color: var(--accent);
 }
-#planner .planGoals,
-#planner .planMethod .branchTabs {
+#planner .planGoals {
   display: grid;
   grid-template-columns: 1fr;
   gap: 0;
   max-width: none;
   grid-column: auto;
 }
-#planner .choices :is(.planGoals button[data-goal], .branchTabs button) {
+#planner .choices .planGoals button[data-goal] {
   display: flex;
   align-items: center;
   justify-content: start;
@@ -102,15 +115,15 @@ body main #planner {
   border: 1px solid transparent;
   box-shadow: none;
   border-radius: 0.8em;
-  min-height: clamp(37px, 2.2vw, 52px);
+  min-height: 44px;
   height: auto;
   font: 400 1em/1.25 var(--sans);
   padding: 0.35em 0.6em;
   text-align: left;
-  width: calc(100% + 1.2em);
-  margin-inline: -0.6em;
+  width: 100%;
+  margin-inline: 0;
 }
-#planner .choices :is(.planGoals button[data-goal], .branchTabs button):before {
+#planner .choices .planGoals button[data-goal]:before {
   content: "";
   display: block;
   width: 1.08em;
@@ -122,7 +135,7 @@ body main #planner {
 }
 #planner
   .choices
-  :is(.planGoals button[data-goal], .branchTabs button):is(
+  .planGoals button[data-goal]:is(
     [aria-pressed="true"],
     :hover
   ) {
@@ -132,15 +145,16 @@ body main #planner {
 }
 #planner
   .choices
-  :is(
-    .planGoals button[data-goal],
-    .branchTabs button
-  )[aria-pressed="true"]:before {
+  .planGoals button[data-goal][aria-pressed="true"]:before {
   background: var(--accent);
   box-shadow: inset 0 0 0 0.21em white;
   border-color: var(--accent);
 }
-#planner .planMethod .planStep {
+#planner .methodLabel {
+  font-size: 1rem;
+  letter-spacing: -.015em;
+  font-weight: 600;
+  margin: 0;
   border-top: 1px solid var(--line);
   padding-top: 0.82em;
   margin-top: 0.35em;
@@ -171,7 +185,7 @@ body main #planner {
   display: none;
 }
 #planner .unitCost {
-  font-size: 0.82em;
+  font-size: .92rem;
   flex-wrap: wrap;
   gap: 0.3em;
 }
@@ -189,22 +203,22 @@ body main #planner {
   padding: 0;
   border: 0;
   gap: 0.8em;
-  font-size: 0.92em;
+  font-size: .94rem;
   color: var(--quiet);
 }
 #planner .selectionBar .count {
   font-weight: 400;
 }
 #planner .selectionBar button {
-  min-height: 30px;
+  min-height: 44px;
   color: var(--accent);
 }
 #planner .modelPrompt {
-  font-size: 0.84em;
+  font-size: .94rem;
   color: var(--quiet);
 }
 #planner .model .viewport {
-  margin: 0 0 auto;
+  margin: 0;
 }
 #planner .model .viewport canvas:not([data-painted]) {
   background: url("/assets/planner-front.webp") center / contain no-repeat;
@@ -237,29 +251,57 @@ body main #planner {
   display: flex;
   gap: 0.75em;
   justify-content: flex-start;
-  padding: var(--gap);
-  font-size: clamp(0.86rem, 0.96vw, 1.25rem);
+  font-size: 1rem;
 }
 #planner .result .planStep {
-  justify-content: space-between;
-  margin: 0.35em;
+  margin: 0;
+  min-height: 44px;
+  align-items: center;
 }
-#planner .result .planStep small {
-  font-size: 0.67em;
-  letter-spacing: 0;
-  font-weight: 400;
-}
-#planner .planMetrics, #planner .planBreakdown, #planner .planTeam .matches {
+#planner .planMetrics {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.7em;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: .75rem;
 }
-#planner :is(.planMetrics > div, .planBreakdown > div, .planTeam) {
-  background: white;
-  border-radius: 1em;
-  padding: 0.95em;
+#planner .planMetrics > div {
+  background: var(--pool);
+  border-radius: var(--radius-input);
+  padding: .8rem;
   min-width: 0;
 }
+#planner .planMore {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  background: transparent;
+}
+#planner .planMore summary {
+  padding: .85em 1.8em .85em 0;
+  min-height: 48px;
+  font-size: 1rem;
+  letter-spacing: -.015em;
+}
+#planner .planMore + .planMore { margin-top: -.75em }
+#planner .planMore[open] { padding-bottom: 1rem }
+#planner .planTeam .matches { display: grid; gap: .9rem }
+#planner .result .branchTabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  padding: 0;
+  gap: .3rem;
+  background: none;
+}
+#planner .result .branchTabs button {
+  padding: .55em .1em;
+  font-size: clamp(.84rem,1vw,1.1rem);
+  border-radius: .7em;
+  min-height: 44px;
+  border: 1px solid var(--line);
+}
+#planner .result .branchTabs button:not([aria-pressed=true]) { background: white; color: var(--quiet) }
+#planner .result .branchTabs button[aria-pressed=true] { color: var(--accent); background: var(--mist); border-color: var(--accent) }
+#planner .result > small { color: var(--quiet); font-size: .88rem; line-height: 1.5 }
 #planner .result b {
   font-weight: 600;
 }
@@ -276,7 +318,7 @@ body main #planner {
 #planner .planMetrics strong {
   font-size: clamp(1.23rem, 1.72vw, 2.3rem);
   line-height: 1.1;
-  font-weight: 550;
+  font-weight: 600;
   letter-spacing: -0.045em;
   text-align: center;
 }
@@ -307,7 +349,7 @@ body main #planner {
   border-radius: 0.35em;
   font-size: 0.9em;
   padding: 0.28em 0.65em;
-  font-weight: 550;
+  font-weight: 600;
 }
 #planner .timeScale {
   display: flex;
@@ -359,9 +401,7 @@ body main #planner {
 #planner .planTeam .matches span,
 #planner .planTeam .matches small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  white-space: normal;
   min-width: 0;
 }
 #planner .result small:last-child {
@@ -370,10 +410,10 @@ body main #planner {
   line-height: 1.45;
 }
 #planner .phaseList {
-  margin: 0.7em 0 0;
+  margin: 0 0 1em;
   padding: 0;
   list-style: none;
-  font-size: 0.91em;
+  font-size: .94rem;
   color: var(--quiet);
   line-height: 1.45;
 }
@@ -394,8 +434,9 @@ body main #planner {
   margin-top: 0.5em;
 }
 #planner .result .price {
-  padding: 0;
-  background: none;
+  border-radius: var(--radius-input);
+  padding: 1.1rem;
+  background: var(--warm);
 }
 #planner .result .price small {
   color: var(--ink);
@@ -403,18 +444,19 @@ body main #planner {
   font-weight: 600;
 }
 #planner .result .price strong {
-  font-size: 1.32em;
+  font-size: clamp(1.45rem,1.95vw,2.6rem);
+  font-variant-numeric: tabular-nums;
   white-space: normal;
   line-height: 1.22;
   color: var(--accent);
   display: block;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
 }
 #planner .price .costLine,
 #planner .extra {
   display: flex;
   flex-wrap: wrap;
-  font-size: 0.86em;
+  font-size: .915rem;
   color: var(--quiet);
   gap: 0.35em;
   justify-content: start;
@@ -427,16 +469,17 @@ body main #planner {
   margin-top: 0.65em;
 }
 #planner .extra input {
-  width: 1.1em;
-  height: 1.1em;
+  width: 1.3em;
+  height: 1.3em;
+  margin: 0 .25em 0 0;
 }
 #planner .extra span:last-child {
-  margin-left: 1.45em;
+  margin-left: auto;
 }
 #planner .requestQuote {
   margin: 0;
   color: var(--accent);
-  min-height: 34px;
+  min-height: 44px;
 }
 @media (max-width: 1150px) {
   #planner .planner {
@@ -444,31 +487,9 @@ body main #planner {
   }
   #planner .planner .result {
     grid-column: 1/-1;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-  }
-  #planner
-    .result
-    :is(
-      .planStep,
-      .planBreakdown,
-      .planMetrics,
-      .planTeam,
-      .pill,
-      .requestQuote,
-      small
-    ) {
-    grid-row: auto;
-    grid-column: auto;
-  }
-  #planner .result > .planStep,
-  #planner .result > small {
-    grid-column: 1/-1;
-  }
-  #planner .result .planBreakdown {
-    grid-row: 2/4;
-    grid-column: 2;
+    width: 100%;
+    max-width: 38rem;
+    justify-self: center;
   }
   #planner .plannerHeading {
     display: block;
@@ -488,24 +509,12 @@ body main #planner {
   }
   #planner .planner .result {
     align-items: stretch;
+    align-self: center;
   }
+  #planner .planner { align-items: stretch; gap: 1.75rem }
   #planner .choices .planGoals {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.2em;
-  }
-  #planner .planMethod .branchTabs {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 0.5em;
-  }
-  #planner .choices .planMethod .branchTabs button {
-    margin: 0;
-    width: auto;
-    justify-content: center;
-    padding: 0.45em 0.1em;
-    font-size: 0.94em;
-  }
-  #planner .choices .planMethod .branchTabs button:before {
-    display: none;
+    column-gap: .45em;
   }
   #planner .planMethod #method {
     display: block;
@@ -521,17 +530,11 @@ body main #planner {
 }
 @media (max-width: 520px) {
   body main #planner {
-    padding-inline: 2.5vw;
-  }
-  #planner .plannerHeading {
-    padding-inline: 0.55rem;
-  }
-  #planner .planner {
-    padding: 0.4rem;
-    border-radius: 1.55rem;
+    padding-inline: var(--gutter);
   }
   #planner .choices .planGoals button[data-goal] {
-    font-size: 0.92em;
+    font-size: .9rem;
+    padding-inline: .32em;
     gap: 0.4em;
     min-height: 44px;
   }
@@ -541,7 +544,6 @@ body main #planner {
   #planner .model .turn button {
     padding-inline: 0.55em;
   }
-  #planner .planBreakdown,
   #planner .planTeam .matches {
     grid-template-columns: 1fr;
   }
@@ -551,4 +553,65 @@ body main #planner {
   #planner .planMetrics strong {
     font-size: 1.15rem;
   }
+}
+
+#planner .model .planStep span { background: none; color: var(--accent) }
+#planner .model .view:hover,
+#planner .model .turn button:hover { color: var(--ink) }
+#planner .model .selectionBar button:disabled { color: var(--quiet); opacity: .65 }
+#planner .model .toothInfo { font-size: .9rem; text-wrap: balance }
+#planner .model .picked button { min-height: 44px }
+#planner .model .chart { aspect-ratio: auto; margin: .75em 0; gap: 4px }
+#planner .chart::before, #planner .chart::after {
+  grid-column: 1 / -1;
+  content: "Upper teeth";
+  padding: .4em 0;
+  font-size: .9rem;
+  color: var(--quiet);
+}
+#planner .chart::after { content: "Lower teeth"; grid-row: 4 }
+#planner .model .chart button {
+  aspect-ratio: auto;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  font-size: .9rem;
+  border: 1px solid var(--line);
+  border-radius: .6em;
+  box-shadow: none;
+}
+#planner .model .chart button[aria-pressed=false] { background: white; color: var(--ink) }
+#planner .model .chart button:hover { border-color: var(--accent) }
+
+#planner .result .methodLabel { padding-top: .25em; border: 0 }
+@media(max-width: 850px) {
+  #planner .planMethod #method { width: 100%; font-size: 1rem }
+  #planner .planner .model { margin-inline: 0 }
+  #planner .model .viewport small { font-size: .87rem }
+  #planner .model .turn { gap: .33rem }
+  #planner .model .turn button { min-width: 44px; padding-inline: .45rem }
+  #planner .model .runningTotal { order: 1; font-size: .9rem; margin-top: .5rem }
+  #planner .result .price strong { font-size: clamp(1.4rem,6.3vw,2rem) }
+}
+@media(max-width: 380px) {
+  #planner .choices .planGoals { column-gap: .25rem }
+  #planner .planner .model { padding-inline: .66rem }
+  #planner .model .chart { gap: 2px }
+  #planner .planner .planStep { font-size: 1.05rem }
+  #planner .model .view { padding-inline: .5rem }
+  #planner .model .selectionBar { gap: .65em }
+}
+
+#planner .planner button { transition: color .18s, background-color .18s, border-color .18s, scale var(--release) }
+#planner .model .turn button { min-width:44px }
+#planner .planMetrics strong { font-size:clamp(1.06rem,1.4vw,1.5rem) }
+#planner .model .picked { max-height: 9rem; overflow:auto }
+#planner .model .picked button:hover { color:white;background:var(--ink) }
+#planner .result .price.longPrice strong { font-size:clamp(1.23rem,1.66vw,2.2rem) }
+#planner .quotePanel .extra { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:.35rem }
+#planner .quotePanel .extra span:last-child { text-align:right }
+@media(max-width:380px) {
+  #planner .quotePanel .extra { font-size:.85rem }
+  #planner .planner .model .turn { display:grid; grid-template-columns:44px 1fr 1.3fr 44px }
+  #planner .model .turn button { padding-inline:.12rem }
 }

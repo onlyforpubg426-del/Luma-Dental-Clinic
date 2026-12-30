@@ -25,16 +25,6 @@ export default function App({ route, Page }) {
       document.querySelector("#treatment")?.close();
       booking.current.open(b.dataset.book, b.dataset.doc);
     }
-    if (e.target.matches("dialog")) {
-      const r = e.target.getBoundingClientRect();
-      if (
-        e.clientX < r.left ||
-        e.clientX > r.right ||
-        e.clientY < r.top ||
-        e.clientY > r.bottom
-      )
-        e.target.close();
-    }
   }
   return (
     <ClinicProvider><div style={{ display: "contents" }} onClick={click}>

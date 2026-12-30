@@ -101,6 +101,15 @@ try {
   await click(".side");
   await page.locator(".compare input").press("ArrowRight");
   assert.equal(await page.inputValue(".compare input"), "51");
+  const compare = await page.locator(".compare").boundingBox();
+  const handleX = compare.x + compare.width * 0.51 + 12;
+  const handleY = compare.y + compare.height / 2;
+  await page.mouse.move(handleX, handleY);
+  await page.mouse.down();
+  assert.equal(await page.inputValue(".compare input"), "51");
+  await page.mouse.move(handleX + compare.width * 0.2, handleY);
+  await page.mouse.up();
+  assert.equal(await page.inputValue(".compare input"), "71");
   console.log("Mobile menu, filters and gallery OK");
   await page.setViewportSize({ width: 1440, height: 900 });
   for (const path of ["costs/", ""]) {
@@ -119,7 +128,18 @@ try {
     assert.equal(await txt(".count"), "32 selected");
     await click(".clear");
     await click('[data-goal="1"]');
-    await page.selectOption("#method", "4");
+    await page.locator(".methodOptions").getByText("Veneers", { exact: true }).click();
+    assert.equal(await page.inputValue("#method"), "4");
+    assert.equal(await page.locator(".planMetrics").isVisible(), false);
+    await click("#estimate .planMore summary");
+    assert.equal(await txt(".planMetrics .level"), "Moderate");
+    await click("#estimate .planTeam summary");
+    assert(await page.locator(".planTeam .matches a:visible").count());
+    await click("#estimate .branchTabs button:nth-child(2)");
+    await click("#estimate [data-book]");
+    assert.equal(await page.inputValue("#booking [name=reason]"), "4");
+    assert.equal(await txt("#booking [aria-pressed=true]"), "Garden");
+    await page.keyboard.press("Escape");
     await click(".reset");
     assert.equal(await txt(".count"), "1 selected");
     console.log(path, "3D and chart OK");

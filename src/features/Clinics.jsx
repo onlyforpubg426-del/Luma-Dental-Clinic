@@ -1,6 +1,7 @@
 import {createContext,useContext,useState,useEffect,useRef} from 'react';
 import {care} from '../data/catalog';
 import Current from "../components/Current";
+import Dialog from "../components/Dialog";
 
 export const clinics=[
  {name:"Harbour",address:"12 Harbour Walk",hours:"9 am – 6 pm",access:"Use the promenade entrance. The lift is beside reception.",color:"#0075ba",times:["09:30","11:00","14:30","16:00"],count:214,rating:"4.9"},
@@ -15,16 +16,16 @@ export function ClinicProvider({children}){
  function choose(id){
   if(id!==branch){setSlot(null);setBranch(id)}
  }
- function preview(title,body){setMessage({title,body});dialog.current.showModal()}
+ function preview(title,body){setMessage({title,body});dialog.current.showModal();dialog.current.scrollTop=0}
  return <Visit.Provider value={{branch,choose,clinic:clinics[branch],slot,setSlot,service,setService,preview}}>
  {children}
- <dialog className="infoSheet" ref={dialog} aria-labelledby="info-title" onClick={e=>{if(e.target===dialog.current)dialog.current.close()}}>
+ <Dialog className="infoSheet" ref={dialog} aria-labelledby="info-title">
  <button className="close" aria-label="Close preview" onClick={()=>dialog.current.close()}><svg><use href="#close"/></svg></button>
  <div className="eyeline">Luma Dental · Preview</div>
  <h2 id="info-title">{message?.title}</h2>
  {message?.body}
  <button className="pill primary" onClick={()=>dialog.current.close()}>Done</button>
- </dialog>
+ </Dialog>
  </Visit.Provider>
 }
 export function BranchTabs({label="Choose a sample clinic"}){
@@ -66,6 +67,7 @@ export function Visits(){
  return <section className="visitPreview" id="appointments">
   <Current flip />
   <div className="visitLead"><span className="eyeline">Appointment preview</span><h2>Plan your <em>visit.</em></h2>
+   <img className="visitMolar" loading="lazy" src="/assets/ice-molar-720.webp" crossOrigin="anonymous" width="104" height="112" alt="" />
   <p>Explore sample times at three fictional clinics. Your choices stay on this page. No appointment will be reserved.</p>
   <Contacts/>
   </div>

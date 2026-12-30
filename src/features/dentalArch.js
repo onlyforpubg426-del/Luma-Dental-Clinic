@@ -1,4 +1,5 @@
 import { softwareArch } from "./softwareArch";
+import { reducedMotion } from "./motionPolicy";
 import T from "./threeRuntime";
 const { sin, cos, PI, abs, pow, max, min } = Math;
 const curve = (x, p) => Math.sign(x) * pow(abs(x), p);
@@ -266,7 +267,7 @@ export async function create(canvas, hover, choose, signal) {
   signal.removeEventListener("abort", cancelSetup);
   canvas.dataset.mode = context ? "webgl" : "software";
   const ray = new T.Raycaster(),
-    reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    reduced = reducedMotion();
   let yaw = 0,
     pitch = 0,
     tx = 0,
@@ -282,7 +283,7 @@ export async function create(canvas, hover, choose, signal) {
     frame = 0;
     // Keep the easing duration consistent when individual frames take longer.
     const frames = lastFrame ? min(10, (now - lastFrame) * 0.06) : 1;
-    const rate = reduced.matches ? 1 : 1 - pow(context ? 0.78 : 0.52, frames);
+    const rate = reduced.matches ? 1 : 1 - pow(drag ? 0.38 : context ? 0.73 : 0.52, frames);
     yaw += (tx - yaw) * rate;
     pitch += (ty - pitch) * rate;
     spread += (open - spread) * rate;
@@ -308,7 +309,10 @@ export async function create(canvas, hover, choose, signal) {
       t.children[0].visible = d.lit > 0.03;
       t.children[0].material.opacity = 0.36 * d.lit;
     }
-    if (aspect) renderer.render(scene, camera);
+    if (aspect) {
+      renderer.render(scene, camera);
+      if (!canvas.hasAttribute("data-painted")) canvas.dataset.painted = "true";
+    }
     lastFrame = moving && aspect ? now : 0;
     if (lastFrame) request();
   }
@@ -349,7 +353,7 @@ export async function create(canvas, hover, choose, signal) {
   canvas.onpointerdown = (e) => {
     if (!e.isPrimary) return;
     canvas.setPointerCapture(e.pointerId);
-    drag = [e.clientX, e.clientY, tx, ty];
+    drag = [e.clientX, e.clientY, yaw, pitch];
     canvas.style.cursor = "grabbing";
   };
   canvas.onpointermove = (e) => {

@@ -6,7 +6,7 @@ Serve the built site over HTTP, using the contents of dist at the root. For a lo
 
 1. On the homepage, open the cosmetic dentistry hotspot. Switch groups with arrow keys. Pick a treatment, open its sample estimate and use Back to treatment finder to return to the same control.
 2. Open a treatment card's Dentists link to see a filtered team. Visit a profile and follow one of the treatments it offers. Open the sample fee on the service page to load that treatment in the planner.
-3. Scroll past the director, team and patient needs. On phones and desktops, move through the three visit steps, reverse direction, select a step or skip to smiles. When the tour cannot fit or reduced motion is enabled the steps stack vertically.
+3. Scroll past the director, team and patient needs. Move between the three clinics, reverse direction, select a branch or skip to the map. On short screens the buttons jump to stacked cards. Reduced motion displays all three cards in normal reading order.
 4. Try the gallery with the keyboard, switch to paired images, expand the sample reviews and compare sample plans. The calendar opens a local preview only.
 
 ## Implementation notes

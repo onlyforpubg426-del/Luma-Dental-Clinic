@@ -1,6 +1,7 @@
 import { useRef, useImperativeHandle, useState } from "react";
 import { groups } from "../data/catalog";
 import { information } from "../data/information";
+import Dialog from "../components/Dialog";
 export default function Detail({ ref }) {
   const dialog = useRef();
   const [index, select] = useState(null);
@@ -12,7 +13,7 @@ export default function Detail({ ref }) {
     },
   }));
   return (
-    <dialog ref={dialog} id="treatment" aria-labelledby="detail-title">
+    <Dialog ref={dialog} id="treatment" aria-labelledby="detail-title">
       <button
         className="close"
         aria-label="Close treatment details"
@@ -44,6 +45,6 @@ export default function Detail({ ref }) {
           Book an appointment
         </button>
       </div>
-    </dialog>
+    </Dialog>
   );
 }

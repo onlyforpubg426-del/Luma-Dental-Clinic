@@ -7,6 +7,7 @@ export function flight(hero, surface, signal) {
   const heading = services.querySelector(".servicesHeading");
   const tabs = services.querySelector(".finderTabs");
   const header = document.querySelector("header");
+  const compact = matchMedia("(max-width: 850px)");
   const clamp = (n) => Math.min(1, Math.max(0, n));
   function ease(n) {
     const t = clamp(n);
@@ -16,6 +17,7 @@ export function flight(hero, surface, signal) {
     dy,
     ratio,
     travel,
+    start,
     bend,
     mobile,
     implant,
@@ -38,21 +40,28 @@ export function flight(hero, surface, signal) {
     dy = top + to.height * (implant ? 0.34 : 0.5) - from.top - from.height / 2;
     ratio = (to.width * (implant ? 0.75 : 1)) / art.offsetWidth;
     travel = Math.max(1, hero.offsetHeight - header.offsetHeight - 12);
+    // On short screens let the whole model and the practice links scroll
+    // into view before flight begins. Keep the landing at the same document Y.
+    start = innerWidth < 600
+      ? Math.min(travel * .48, Math.max(0, hero.offsetHeight - innerHeight))
+      : 0;
     mobile = innerWidth <= 760 || innerWidth <= innerHeight;
-    bend = mobile ? innerWidth * 0.06 : innerWidth * 0.045;
+    bend = mobile ? innerWidth * 0.025 : innerWidth * 0.036;
+    if (compact.matches) hero.style.removeProperty("--spread");
     progress = -1;
     update();
   }
   function update(elapsed = Infinity) {
     const paused = hero.dataset.paused === "true";
-    const goal = paused ? 0 : clamp(scrollY / travel);
-    // Two coupled exponential filters ease into and out of each wheel step.
-    // Shorten the response continuously for fast swipes, without a snap threshold.
+    const narrow = compact.matches;
+    const goal = paused ? 0 : clamp((scrollY - start) / (travel - start));
+    // Track touch scroll directly, including reversals. Desktop wheel steps
+    // still benefit from easing into and out of the new position.
     let p = goal;
-    if (progress >= 0 && !paused && Number.isFinite(elapsed) &&
+    if (!narrow && progress >= 0 && !paused && Number.isFinite(elapsed) &&
         Math.max(Math.abs(progress - goal), Math.abs(lead - goal)) > 0.00015) {
       const gap = Math.abs(progress - goal);
-      const dt = elapsed / (165 / (1 + 8 * gap * gap));
+      const dt = elapsed / (125 / (1 + 8 * gap * gap));
       const decay = Math.exp(-dt);
       p = goal + (progress - goal + (lead - goal) * dt) * decay;
       lead = goal + (lead - goal) * decay;
@@ -67,13 +76,13 @@ export function flight(hero, surface, signal) {
     const glide = ease((p - 0.08) / 0.84);
     const settle = mobile ? ease((p - 0.22) / 0.7) : ease((p - 0.09) / 0.83);
     const align = ease((p - 0.52) / 0.38);
-    const size = 1 + 0.18 * peak * (1 - settle) + (ratio - 1) * settle;
+    const size = 1 + 0.09 * peak * (1 - settle) + (ratio - 1) * settle;
     const x = dx * glide + bend * peak * peak;
     // Cancel the native scroll offset while gliding, then lock to the real slot.
-    const follow = travel * (goal - p) * (1 - ease((p - 0.56) / 0.34));
+    const follow = (travel - start) * (goal - p) * (1 - ease((p - 0.56) / 0.34));
     const y =
       follow + dy * (p + (1 - p) * ease((p - 0.12) / 0.78)) -
-      (mobile ? travel * 0.18 * peak * (1 - ease((p - 0.45) / 0.26)) : 0);
+      (mobile ? travel * 0.12 * peak * (1 - ease((p - 0.45) / 0.26)) : 0);
     art.style.translate = x + "px " + y + "px";
     art.style.scale = size + " " + size * (1 - (implant ? 0.19 : 0) * align);
     art.style.rotate = -11 * align + "deg";
@@ -81,13 +90,17 @@ export function flight(hero, surface, signal) {
     hero.style.setProperty("--ambient", 1 - ease((p - 0.18) / 0.58));
     hero.style.setProperty("--fade", 1 - ease(p / 0.32));
     // Finish with the type at rest so returning to the hero doesn't pop.
-    hero.style.setProperty("--spread", ease(p / 0.72) * (1 - ease((p - 0.66) / 0.26)));
+    if (!narrow) hero.style.setProperty("--spread", ease(p / 0.72) * (1 - ease((p - 0.66) / 0.26)));
     hero.classList.toggle("inFlight", p > 0.12);
     services.style.setProperty(
       "--title-in",
-      ease((p - (mobile ? 0.41 : 0.26)) / 0.42),
+      narrow ? ease((p - 0.52) / 0.24) : ease((p - (mobile ? 0.41 : 0.26)) / 0.42),
     );
-    services.style.setProperty("--tabs-in", ease((p - (mobile ? 0.51 : 0.39)) / 0.39));
+    // In a single column, let the tooth pass before revealing the filters.
+    services.style.setProperty(
+      "--tabs-in",
+      narrow ? ease((p - 0.74) / 0.19) : ease((p - (mobile ? 0.51 : 0.39)) / 0.39),
+    );
     services.style.setProperty("--stage", ease((p - 0.53) / 0.29));
     services.style.setProperty("--merge", ease((p - 0.79) / 0.145));
     services.style.setProperty(

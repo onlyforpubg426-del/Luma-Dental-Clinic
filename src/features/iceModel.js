@@ -42,7 +42,8 @@ export function setup(canvas, photo, mesh) {
       void main(){
         vec3 n = normalize(N);
         vec3 ray = reflect(vec3(0.,0.,-1.),n);
-        float fresnel = pow(1.-clamp(n.z,0.,1.),3.);
+        // Air-to-glass reflectance increases toward the silhouette.
+        float fresnel = .04 + .96*pow(1.-clamp(n.z,0.,1.),5.);
         vec2 uv = (point.xy + vec2(605.,697.))/vec2(1207.,1303.);
         vec4 front = texture2D(art,uv);
         // Refract the crown's blue filaments through the lateral faces.
@@ -58,36 +59,40 @@ export function setup(canvas, photo, mesh) {
         float alignment = abs(normalize(base).z);
         float weight = max(side,cap)*smoothstep(.05,.48,n.z-alignment*.85);
         vec3 color = mix(mix(core,ice,.16),front.rgb,front.a*(1.-weight));
-        float glint = pow(max(0.,dot(ray,normalize(vec3(-.55+light,.69,.64)))),65.);
-        float strip = pow(max(0.,1.-abs(ray.x-.72+.19*ray.y)),30.) * smoothstep(.1,.55,ray.z);
-        vec3 edge = vec3(.76,.97,1.);
-        color = mix(color,edge,.48*fresnel);
-        float arc = smoothstep(.91,1.,1.-abs(ray.y-.83+.2*ray.x));
-        color += vec3(.46,.65,.74)*(.64*glint+.56*strip+.36*arc*weight);
+        // Broad overhead softbox and a narrow strip reflected on the far edge.
+        float key = max(0.,dot(ray,normalize(vec3(-.56+.28*light,.73,.59))));
+        float softbox = smoothstep(.82,.99,key);
+        float strip = (1.-smoothstep(.015,.12,abs(ray.x-.72+.16*ray.y)))
+                    * smoothstep(.08,.52,ray.z);
+        vec3 sky = mix(vec3(.46,.69,.83), vec3(.97,.99,1.), .5+.5*ray.y);
+        color = mix(color,sky,.78*fresnel);
+        // Screen the lights into the existing highlights without clipping them.
+        vec3 reflection = vec3(.85,.95,1.)*(.19*softbox+.38*pow(key,80.)+.42*strip);
+        color += (1.-color)*reflection;
         gl_FragColor = vec4(color,1.);
       }`,
   });
   const tooth = new T.Mesh(geo, material);
   scene.add(tooth);
+  // The displayed size stays constant while the compositor moves the tooth.
+  // Read it on resize, before the animation loop starts writing styles.
   let width = 0;
+  function resize() {
+    const density = Math.min(devicePixelRatio, innerWidth <= 850 ? 1.5 : 2);
+    width = Math.min(1152, Math.max(300, Math.round(canvas.clientWidth * density)));
+  }
+  const observer = new ResizeObserver(resize);
+  observer.observe(canvas);
+  resize();
   return {
     draw(yaw, pitch, light) {
-      const w = Math.min(
-        1152,
-        Math.max(
-          300,
-          Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)),
-        ),
-      );
-      if (width !== w) {
-        width = w;
-        gl.setSize(w, w, false);
-      }
+      if (canvas.width !== width) gl.setSize(width, width, false);
       material.uniforms.light.value = light;
       tooth.rotation.set(pitch, yaw, -0.19, "ZXY");
       gl.render(scene, camera);
     },
     dispose() {
+      observer.disconnect();
       geo.dispose();
       map.dispose();
       material.dispose();

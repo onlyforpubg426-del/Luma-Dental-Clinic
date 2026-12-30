@@ -1,7 +1,9 @@
+import { reducedMotion, timing } from "./motionPolicy";
+
 export function homeSections({ listen, observe }) {
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => document.querySelectorAll(s);
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = reducedMotion();
   const reveal = observe(
     IntersectionObserver,
     (entries) => {
@@ -48,7 +50,7 @@ export function homeSections({ listen, observe }) {
           if (heights[i] === ends[i]) return;
           el.animate(
             [{ height: heights[i] + "px" }, { height: ends[i] + "px" }],
-            { duration: 390, easing: "cubic-bezier(.24,.72,.2,1)" },
+            timing.disclosure,
           );
         });
       });

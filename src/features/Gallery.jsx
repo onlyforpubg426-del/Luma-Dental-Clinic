@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { stories } from "../data/stories";
+import { reducedMotion } from "./motionPolicy";
 import { care } from "../data/catalog";
 import TreatmentArt from "../components/TreatmentArt";
 export default function Gallery() {
@@ -11,7 +12,7 @@ export default function Gallery() {
     drag = useRef();
   useEffect(() => {
     if (!playing) return;
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const motion = reducedMotion();
     const stop = () => play(false);
     let frame, previous;
     function sweep(now) {
@@ -51,10 +52,10 @@ export default function Gallery() {
   function move(e) {
     if (drag.current?.id !== e.pointerId) return;
     const b = e.currentTarget.getBoundingClientRect();
-    split(Math.max(0, Math.min(100, (100 * (e.clientX - b.left)) / b.width)));
+    split(Math.max(0, Math.min(100, (100 * (e.clientX - b.left - drag.current.offset)) / b.width)));
   }
   function end(e, cancel) {
-    if (!drag.current) return;
+    if (drag.current?.id !== e.pointerId) return;
     if (cancel) split(drag.current.x);
     else move(e);
     drag.current = null;
@@ -99,10 +100,14 @@ export default function Gallery() {
               if (paired || !e.isPrimary || e.button !== 0) return;
               elapsed.current = 0;
               play(false);
-              drag.current = { id: e.pointerId, x };
+              // Keep the grabbed part of the handle under the pointer.
+              const bounds = e.currentTarget.getBoundingClientRect();
+              const delta = e.clientX - bounds.left - bounds.width * x / 100;
+              const offset = Math.abs(delta) <= 24 ? delta : 0;
+              drag.current = { id: e.pointerId, x, offset };
               e.currentTarget.setPointerCapture(e.pointerId);
               e.currentTarget.classList.add("dragging");
-              if (e.pointerType === "mouse") move(e);
+              if (e.pointerType === "mouse" && !offset) move(e);
             }}
             onPointerMove={move}
             onPointerUp={(e) => end(e, false)}
@@ -118,6 +123,8 @@ export default function Gallery() {
                   <img
                     alt={"AI illustration · " + alt}
                     loading="lazy"
+                    width="1254"
+                    height="1254"
                     src={"/assets/smile-case-" + index + ".webp"}
                   />
                   <figcaption>{side}</figcaption>

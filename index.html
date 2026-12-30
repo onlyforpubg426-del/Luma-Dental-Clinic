@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <style>
+    /* Both documents need the same opt-in before the first render. */
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .24s; }
+    }
+  </style>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#ffffff">
   <meta name="description" content="Meet Luma Dental. Explore general, cosmetic and restorative dentistry and plan your first visit.">
@@ -21,8 +28,8 @@
     }
 
   </script>
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/dm-sans.woff2">
-  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/instrument-italic.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/manrope.woff2">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="/assets/dm-serif-display.woff2">
   <link rel="icon" href="/assets/luma.svg">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/studio.css">

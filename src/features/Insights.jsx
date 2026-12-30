@@ -2,12 +2,14 @@ import {useEffect,useState,useRef} from "react";
 import {clinics,useClinic} from "./Clinics";
 import {care} from "../data/catalog";
 import Current from "../components/Current";
+import { reducedMotion } from "./motionPolicy";
 import TreatmentArt from "../components/TreatmentArt";
 
 export function Counter({value}){
  const el=useRef();
  useEffect(()=>{
-   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+   const reduced = reducedMotion();
+   if (reduced.matches) return;
    const node=el.current;
    let frame;
    const obs=new IntersectionObserver(entries=>{
@@ -15,14 +17,24 @@ export function Counter({value}){
     obs.disconnect();
     const start=performance.now();
     function animate(t){
-      const r=Math.min(1,Math.max(0,(t-start)/1150));
+      const r=Math.min(1,Math.max(0,(t-start)/2050));
       node.textContent=String(Math.round(value*(1-(1-r)**3)));
       if(r<1)frame=requestAnimationFrame(animate)
     }
     frame=requestAnimationFrame(animate)
    });
+   function finish() {
+     obs.disconnect();
+     cancelAnimationFrame(frame);
+     node.textContent = String(value);
+   }
+   reduced.addEventListener("change", finish, { once: true });
    obs.observe(node);
-   return ()=>{obs.disconnect();cancelAnimationFrame(frame)}
+   return () => {
+     reduced.removeEventListener("change", finish);
+     obs.disconnect();
+     cancelAnimationFrame(frame);
+   };
  },[value]);
  return <span ref={el}>{value}</span>
 }
@@ -46,7 +58,7 @@ export function Reviews({stories}){
   </button>)}</div></div>
   <div className="reviewTools"><span>Fictional patient stories and ratings</span>
    {!all&&<button type="button" className="motionButton" onClick={()=>pause(!paused)}>{paused?"Play reviews":"Pause reviews"}</button>}
-   <button type="button" aria-controls="reviews" aria-expanded={all} onClick={()=>expand(!all)}>{all?"Back to carousel −":"View all stories +"}</button>
+   <button type="button" aria-controls="reviews" aria-expanded={all} onClick={()=>expand(!all)}>{all?"Show fewer stories −":"View all stories +"}</button>
   </div>
   <div id="reviews" tabIndex={0} aria-label="Sample patient stories" role="region" className={"reviewWalls"+(all?" readAll":"")+(paused?" stopped":"")}>
   {rows.map((row,r)=><div className="reviewBelt" key={r}>{[0,1].map(copy=><div className="reviewSet" key={copy} aria-hidden={copy?true:undefined}>

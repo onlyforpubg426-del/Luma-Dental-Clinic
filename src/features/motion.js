@@ -1,257 +1,434 @@
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { SplitText } from "gsap/SplitText";
 
-gsap.registerPlugin(ScrollTrigger);
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
-// Short, reversible entrances share the same scroll range. Only decoration
-// travels through an entire viewport, so controls settle before use.
-function animateSections() {
-  function enter(selector, children, distance = 36) {
-    const root = document.querySelector(selector);
-    if (!root) return;
-    const targets = children ? root.querySelectorAll(children) : root;
-    gsap.fromTo(targets, { y: distance, opacity: .25 }, {
-      y: 0, opacity: 1, duration: 1, stagger: .12, ease: "power2.out",
-      scrollTrigger: {
-        trigger: root, start: "top 99%", end: "top 65%", scrub: .32,
+function revealHero() {
+  const hero = document.querySelector(".iceHero");
+  const root = document.documentElement;
+  if (!root.classList.contains("hero-pending")) return;
+  root.classList.remove("hero-pending");
+  if (
+    window.scrollY ||
+    hero.matches(":focus-within") ||
+    hero.dataset.paused === "true"
+  )
+    return;
+
+  // Fade the scene without moving the geometry measured by flight.js.
+  const intro = gsap.timeline({ defaults: { ease: "power3.out" } });
+  const lift = {
+    y: 7,
+    opacity: 0,
+    duration: 0.6,
+    clearProps: "transform,opacity",
+  };
+  intro
+    .from(
+      hero.querySelectorAll(".detailLine"),
+      {
+        yPercent: 14,
+        stagger: 0.055,
+        opacity: 0,
+        duration: 0.6,
+        clearProps: "transform,opacity",
+      },
+      0,
+    )
+    .from(
+      hero.querySelector(".smileLine"),
+      {
+        yPercent: 14,
+        opacity: 0,
+        duration: 0.74,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      },
+      0.16,
+    )
+    .from(
+      hero.querySelectorAll(".specialty, .iceIntro > p"),
+      {
+        ...lift,
+        stagger: 0.09,
+      },
+      0.24,
+    )
+    .from(
+      hero.querySelector(".iceScene"),
+      {
+        opacity: 0,
+        duration: 0.8,
+        ease: "sine.out",
+        clearProps: "opacity",
+      },
+      0,
+    )
+    .from(
+      hero.querySelector(".smileSpark"),
+      {
+        opacity: 0,
+        duration: 0.45,
+        clearProps: "opacity",
+      },
+      0.48,
+    )
+    .from(
+      hero.querySelector(".smileStroke"),
+      {
+        scaleX: 0,
+        duration: 0.62,
+        ease: "power2.inOut",
+        clearProps: "transform",
+      },
+      0.52,
+    )
+    .from(hero.querySelector(".heroActions"), lift, 0.34)
+    .from(
+      hero.querySelectorAll(".highlights button"),
+      {
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.08,
+        clearProps: "opacity",
+      },
+      0.44,
+    )
+    .from(hero.querySelector(".teamPreview"), lift, 0.38)
+    .from(hero.querySelector(".heroExplore"), lift, 0.54)
+    .from(
+      hero.querySelectorAll(".heroFacts a"),
+      { ...lift, stagger: 0.07 },
+      0.42,
+    )
+    .from(
+      hero.querySelectorAll(".heroFacts strong"),
+      {
+        textContent: 0,
+        snap: { textContent: 1 },
+        duration: 1,
+        stagger: 0.07,
+        ease: "power2.out",
+      },
+      0.42,
+    );
+
+  const finish = () => intro.progress(1);
+  // Never tab into a still-transparent link or wait for a reveal after scrolling.
+  const events = new AbortController();
+  const once = { signal: events.signal, once: true };
+  hero.addEventListener("focusin", finish, once);
+  hero.addEventListener("pointerdown", finish, once);
+  window.addEventListener("scroll", finish, once);
+  const cleanup = () => events.abort();
+  intro.eventCallback("onComplete", cleanup);
+  return cleanup;
+}
+
+// Observe individual rows so a tall mobile section never plays below the fold.
+// The finder title, portrait and clinic track already follow scroll progress.
+function revealSections() {
+  const main = document.querySelector("main");
+  const active = new Map();
+  const delays = new Map();
+  const groups = [
+    ["section[id] h2:not(#care-title), .benefit h3", 0],
+    [".track > a, .tourWindow, .showcase, .readingList > a", 50],
+  ];
+
+  function play(el, delay) {
+    const animation = el.animate(
+      [
+        { opacity: 0, translate: "0 9px" },
+        { opacity: 1, translate: "0 0" },
+      ],
+      {
+        duration: 490,
+        delay,
+        easing: "cubic-bezier(.22,.74,.24,1)",
+        fill: "backwards",
+      },
+    );
+    active.set(el, animation);
+    animation.onfinish = () => active.delete(el);
+  }
+
+  // React Bits-style word reveal. Restore the original markup and kerning at rest.
+  function revealWords(el, delay) {
+    const split = SplitText.create(el, {
+      type: "words",
+      wordsClass: "headlinePiece",
+      tag: "span",
+    });
+    const tween = gsap.from(split.words, {
+      yPercent: 13,
+      opacity: 0,
+      delay: delay / 1000,
+      stagger: Math.min(0.05, 0.22 / split.words.length),
+      duration: 0.65,
+      ease: "power3.out",
+      onComplete: restore,
+    });
+    function restore() {
+      active.delete(el);
+      split.revert();
+    }
+    active.set(el, {
+      finish: () => tween.progress(1),
+      cancel() {
+        tween.kill();
+        restore();
       },
     });
   }
-  enter("#specialists > .rise:first-child", ":scope > .eyeline, h2, p, .teamPicker");
-  enter("#specialists .track", ".profileTile:nth-child(-n+2)", 48);
-  enter("#patient-care .sectionRow", ":scope > *");
-  enter("#patient-care .track", ".need:nth-child(-n+3)", 48);
-  enter("#clinics", ".tourTop", 26);
-  enter("#directions", ":scope > div:first-child, .sampleMap");
-  enter("#smiles", ":scope > .rise, .casebar");
-  enter("#smiles .showcase", ":scope > div:first-child", 30);
-  enter(".reviewOverview", ":scope > div:first-child, .ratings button");
-  enter(".reviewWalls", null, 45);
-  enter("#planner", ":scope > .rise");
-  enter("#planner .choices", ".planHead, .planGoals, .planMethod");
-  enter("#planner .result", ".planStep, .price", 20);
-  enter(".benefit", ":scope > div, button");
-  enter("#faq", ":scope > div:first-child", 26);
-  enter("#faq > div:last-child", "details", 28);
-  enter("#articles", ":scope > .eyeline, h2");
-  enter("#appointments", ".visitLead > *");
-  enter(".visitFields", null, 42);
-  enter(".footGrid", ":scope > *", 25);
 
-  for (const layer of document.querySelectorAll(".current")) {
-    const section = layer.closest("#about") ? layer.closest(".directorWrap") : layer.parentElement;
-    gsap.fromTo(layer.querySelector("svg"), { xPercent:-6, yPercent:10 }, {
-      xPercent:6, yPercent:-8, ease:"none",
-      scrollTrigger:{trigger:section, start:"top bottom", end:"bottom top", scrub:.55},
-    });
-    gsap.fromTo(layer.querySelectorAll("i"), { y:55, scale:.8 }, {
-      y:-66, scale:1.12, stagger:.15, ease:"none",
-      scrollTrigger:{trigger:section, start:"top bottom", end:"bottom top", scrub:.5},
-    });
+  const observer = new IntersectionObserver(
+    (entries) => {
+      const siblings = new Map();
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        // Leave restored positions and direct links immediately readable.
+        if (
+          boundingClientRect.top < innerHeight * 0.35 ||
+          target.matches(":focus-within")
+        )
+          continue;
+        const parent = target.parentElement;
+        const index = siblings.get(parent) || 0;
+        siblings.set(parent, index + 1);
+        const delay = delays.get(target) + Math.min(index, 3) * 65;
+        if (target.matches("h2, h3") && innerWidth > 650) revealWords(target, delay);
+        else play(target, delay);
+      }
+    },
+    { rootMargin: "0px 0px 12px" },
+  );
+
+  for (const [selector, delay] of groups) {
+    for (const el of main.querySelectorAll(selector)) {
+      delays.set(el, delay);
+      observer.observe(el);
+    }
   }
-  for (const art of document.querySelectorAll(".readingList .guideArt, .benefit .glassArt")) {
-    gsap.fromTo(art, { y:26, scale:.95 }, {
-      y:0, scale:1, ease:"power1.out",
-      scrollTrigger:{trigger:art.parentElement,start:"top 97%",end:"top 54%",scrub:.36},
-    });
+  function showFocused({ target }) {
+    for (const [el, animation] of active) {
+      if (el.contains(target) || target.contains(el)) animation.finish();
+    }
   }
-  gsap.fromTo(".gumline img", { xPercent:95, yPercent:35, rotation:42 }, {
-    xPercent:0, yPercent:0, rotation:9, ease:"power2.out",
-    scrollTrigger:{trigger:".wordmark", start:"top 94%", end:"bottom 82%", scrub:.55},
-  });
+  main.addEventListener("focusin", showFocused);
+  return () => {
+    observer.disconnect();
+    main.removeEventListener("focusin", showFocused);
+    for (const animation of active.values()) animation.cancel();
+  };
 }
 
-export function choreograph(motionAllowed) {
+// The portrait settles before the profile pins.
+function portrait(director) {
+  const photo = director.querySelector(".photo");
+  gsap
+    .timeline({
+      scrollTrigger: {
+        trigger: director,
+        start: "top 90%",
+        end: "top 6%",
+        scrub: 0.35,
+      },
+      defaults: { ease: "power1.out", duration: 1 },
+    })
+    .fromTo(
+      photo,
+      { clipPath: "inset(2% 3% round 6%)" },
+      { clipPath: "inset(0% 0% round 0%)" },
+      0,
+    )
+    .fromTo(photo.querySelector("img"), { scale: 1.035 }, { scale: 1 }, 0);
+}
+
+function directorProfile(director) {
+  const credentials = director.querySelector(".credentials");
+  const details = director.querySelector(".directorDetails");
+  const flowing = () => director.classList.contains("flow");
+  // Stacked profiles reveal the rows as they enter the viewport.
+  const rowStart = () => credentials.getBoundingClientRect().top + scrollY;
+  gsap
+    .timeline({
+      scrollTrigger: {
+        trigger: director,
+        start: () => (flowing() ? rowStart() - innerHeight * 0.9 : "top top"),
+        end: () =>
+          flowing() ? rowStart() - innerHeight * 0.23 : "bottom bottom",
+        // The longer scroll range sets the pace. Keep text in sync on jumps.
+        scrub: true,
+      },
+      defaults: { ease: "none" },
+    })
+    .fromTo(credentials, { "--draw": 0 }, { "--draw": 1, duration: 0.64 }, 0)
+    .fromTo(
+      credentials.children,
+      { opacity: 0.52 },
+      { opacity: 1, duration: 0.09, stagger: 0.16 },
+      0.015,
+    )
+    .fromTo(
+      details.children,
+      { opacity: 0, y: 10 },
+      { opacity: 1, y: 0, duration: 0.13, stagger: 0.065, ease: "power1.out" },
+      0.64,
+    )
+    .to({}, { duration: 0.09 });
+}
+
+export function choreograph(motionAllowed, tracker) {
   const mm = gsap.matchMedia();
   const director = document.querySelector(".directorWrap");
-  const journey = document.querySelector(".journey");
-  const buttons = [...journey.querySelectorAll(".tourNav button")];
+  const stage = director.querySelector("#about");
+  const portraitBox = stage.querySelector(".portrait");
+  const story = stage.querySelector(".story");
+  const { journey, buttons, panels } = tracker;
+  const tour = journey.querySelector(".tour");
+  const track = tour.querySelector(".tourTrack");
+  const windowBox = tour.querySelector(".tourWindow");
+  const compact = matchMedia("(max-width: 980px)");
+  const short = matchMedia("(max-height: 600px)");
+  let showClinic;
 
   mm.add(motionAllowed, () => {
+    const cleanupIntro = revealHero();
+    const cleanupReveals = revealSections();
     document.body.classList.add("sectionMotion");
-    // Sticky stages stay in document flow, including when focus skips past them.
     director.classList.add("staged");
-    journey.classList.add("staged");
-    const stage = director.querySelector("#about");
-    const tour = journey.querySelector(".tour");
-    const compact = matchMedia("(max-width: 980px)");
-    const panels = [...journey.querySelectorAll("article")];
-    const track = journey.querySelector(".tourTrack");
-    const travel = () => Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
-    const hold = .08;
-    // Measure the columns only: the decorative rings reach past the section.
-    const contentHeight = (el) => {
-      const { paddingTop, paddingBottom } = getComputedStyle(el);
-      return parseFloat(paddingTop) + parseFloat(paddingBottom) +
-        Math.max(el.querySelector(".portrait").offsetHeight, el.querySelector(".story").offsetHeight);
-    };
+    let staged, currentStep;
     function fit() {
-      director.classList.add("staged");
-      journey.classList.add("staged");
-      // Let a tall biography continue in normal flow after the portrait hold.
-      if (!compact.matches) director.classList.remove("flow");
-      director.classList.toggle(
-        "flow",
-        compact.matches || contentHeight(stage) > innerHeight + 2,
-      );
-      journey.style.height = "";
-      const windowBox = tour.querySelector(".tourWindow");
-      const fits =
+      // Measure the full-height layouts before falling back to normal flow.
+      director.classList.toggle("flow", compact.matches);
+      if (!compact.matches) {
+        // Decorative rings can extend beyond the grid without clipping content.
+        const style = getComputedStyle(stage);
+        const available =
+          stage.clientHeight -
+          parseFloat(style.paddingTop) -
+          parseFloat(style.paddingBottom);
+        if (Math.max(portraitBox.offsetHeight, story.offsetHeight) > available)
+          director.classList.add("flow");
+      }
+      journey.classList.toggle("staged", !short.matches);
+      staged =
+        !short.matches &&
         tour.scrollHeight <= tour.clientHeight + 2 &&
         panels.every(
           (panel) => panel.scrollHeight <= windowBox.clientHeight + 2,
         );
-      journey.classList.toggle("staged", fits);
-      // Scroll distance follows the width the cards have to travel.
-      if (fits) journey.style.height = Math.round(innerHeight * .3 + tour.offsetHeight + travel() * 1.1) + "px";
+      journey.classList.toggle("staged", staged);
+      currentStep = undefined;
     }
     fit();
-    animateSections();
     ScrollTrigger.addEventListener("refreshInit", fit);
-    gsap
-      .timeline({
-        scrollTrigger: {
-          trigger: director,
-          start: "top 85%",
-          end: () =>
-            "+=" + Math.round(innerHeight * (director.classList.contains("flow") ? .76 : 1.21)),
-          scrub: 0.35,
-          invalidateOnRefresh: true,
-        },
-      })
-      .fromTo(
-        stage.querySelector(".photo"),
-        { clipPath: "inset(9% 14% round 48%)" },
-        {
-          clipPath: "inset(0% 0% round 8%)",
-          duration: 1.45,
-          ease: "power1.inOut",
-        },
-        0,
-      )
-      .from(
-        stage.querySelector(".portraitBadge"),
-        { y: 36, scale:.89, opacity:.1, duration:.54, ease:"power2.out" },
-        .76,
-      )
-      .from(
-        stage.querySelector(".photo img"),
-        { scale: 1.18, duration: 1.6 },
-        0,
-      )
-      .from(
-        stage.querySelectorAll("h2 > *"),
-        { y: 24, opacity: 0.6, stagger: 0.12, duration: 0.58 },
-        0.12,
-      );
+    portrait(director);
+    directorProfile(director);
 
-    // While the portrait holds, a line draws across the qualifications and
-    // lights them in turn, followed by the practical details.
-    const line = stage.querySelector(".credentials");
-    const facts = stage.querySelector(".careFacts");
-    const pageTop = (el) => el.getBoundingClientRect().top + window.scrollY;
-    const flowing = () => director.classList.contains("flow");
-    const steps = gsap.timeline({
-      scrollTrigger: {
-        trigger: director,
-        start: () => Math.round(flowing() ? pageTop(line) - innerHeight * .85 : pageTop(director) - innerHeight * .12),
-        end: () => Math.round(flowing() ? pageTop(facts) + facts.offsetHeight - innerHeight * .6 : pageTop(director) + director.offsetHeight - innerHeight * 1.12),
-        scrub: .3,
-        invalidateOnRefresh: true,
-      },
-    });
-    steps.fromTo(line, { "--draw": 0 }, { "--draw": 1, duration: 3, ease: "none" }, 0);
-    line.querySelectorAll(":scope > div").forEach((item, i) => {
-      steps.fromTo(item, { opacity: .25 }, { opacity: 1, duration: .5 }, i + .2);
-    });
-    facts.querySelectorAll(":scope > div").forEach((item, i) => {
-      steps.fromTo(item, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: .55 }, 3.2 + i * .65);
-    });
-    const nav = journey.querySelector(".tourNav");
-    const counter=journey.querySelector(".tourIndex b");
-    let currentStep = -1;
-    const selectStep = (progress) => {
-      const moved = gsap.utils.clamp(0, 1, progress * (1 + hold * 2) - hold);
-      nav.style.setProperty("--progress", moved);
-      const step = Math.round(moved * 2);
+    function selectStep(progress) {
+      const step = staged ? tracker.update(progress) : -1;
       if (step === currentStep) return;
       currentStep = step;
-      counter.textContent="0"+(step+1);
-      buttons.forEach((button, i) =>
-        button.setAttribute("aria-current", i === step ? "step" : "false"),
-      );
-    };
-    selectStep(0);
-    const tl = gsap.timeline({
+      panels.forEach((panel, i) => {
+        const inactive = staged && i !== step;
+        // Never strand keyboard focus on an outgoing, now clipped action.
+        if (inactive && panel.contains(document.activeElement))
+          buttons[step].focus({ preventScroll: true });
+        panel.inert = inactive;
+      });
+    }
+
+    // The first and last cards align to opposite gutters. Measure the whole
+    // rail so the visible slice of the adjacent card can vary by breakpoint.
+    // Keep a short landing at either end, with continuous motion in between.
+    const landing = 0.04;
+    const position = (value) =>
+      gsap.utils.clamp(0, 1, (value - landing) / (1 - 2 * landing));
+    const travel = () =>
+      staged ? track.scrollWidth - windowBox.clientWidth : 0;
+    const timeline = gsap.timeline({
       scrollTrigger: {
         trigger: journey,
         start: "top top",
-        end: () => "+=" + Math.max(1, journey.offsetHeight - tour.offsetHeight),
-        scrub: 0.42,
+        end: () =>
+          "+=" +
+          (staged ? Math.max(1, journey.offsetHeight - tour.offsetHeight) : 1),
+        scrub: true,
         invalidateOnRefresh: true,
-        onUpdate: ({ progress }) => selectStep(progress),
-        onRefresh: ({ progress }) => selectStep(progress),
+        onRefresh: ({ progress }) => selectStep(position(progress)),
       },
     });
-    // The cards move evenly with the scroll, with a short rest at both ends.
-    tl.to(track, { x: () => (journey.classList.contains("staged") ? -travel() : 0), duration: 1, ease: "none" }, hold)
-      .to({}, { duration: hold }, 1 + hold);
-    const goTo = (i) => {
-      const { start, end } = tl.scrollTrigger;
+    timeline
+      .fromTo(
+        track,
+        { x: 0 },
+        {
+          x: () => -travel(),
+          duration: 1 - 2 * landing,
+          ease: "none",
+        },
+        landing,
+      )
+      .to({}, { duration: landing });
+    timeline.eventCallback("onUpdate", () =>
+      selectStep(position(timeline.progress())),
+    );
+    selectStep(position(timeline.progress()));
+
+    showClinic = (panel, behavior = "instant") => {
+      const index = panels.indexOf(panel);
+      if (index < 0 || !staged) return;
+      const { start, end } = timeline.scrollTrigger;
       window.scrollTo({
-        top: start + (end - start) * ((hold + i / 2) / (1 + hold * 2)),
-        behavior: "smooth",
+        top:
+          start +
+          (end - start) *
+            (landing + ((1 - 2 * landing) * index) / (panels.length - 1)),
+        behavior,
       });
+      if (behavior === "instant") buttons[index].focus({ preventScroll: true });
     };
-    const controls = new AbortController();
-    buttons.forEach((btn, i) =>
-      btn.addEventListener("click", () => goTo(i), { signal: controls.signal }),
-    );
-    // Keyboard focus brings an off-screen card into view.
-    panels.forEach((panel, i) =>
-      panel.addEventListener("focusin", (event) => {
-        if (journey.classList.contains("staged") && i !== currentStep && event.target.matches(":focus-visible")) goTo(i);
-      }, { signal: controls.signal }),
-    );
+
     return () => {
+      cleanupIntro?.();
+      cleanupReveals();
+      showClinic = undefined;
       document.body.classList.remove("sectionMotion");
-      controls.abort();
-      counter.textContent="01";
-      journey.style.height = "";
-      nav.style.removeProperty("--progress");
-      buttons.forEach((btn) => btn.removeAttribute("aria-current"));
+      panels.forEach((panel) => {
+        panel.inert = false;
+      });
       ScrollTrigger.removeEventListener("refreshInit", fit);
       director.classList.remove("staged", "flow");
       journey.classList.remove("staged");
     };
   });
-  // Filter, accordion and font changes can move the start of a sequence.
+  // Refresh only when these stages move. A change to the map or FAQ farther
+  // down the page must not interrupt an in-progress native scroll.
   let request;
+  let previous;
   const observer = new ResizeObserver(() => {
-    clearTimeout(request);
-    request = setTimeout(() => ScrollTrigger.refresh(), 85);
+    const layout = [
+      director.offsetTop,
+      director.offsetHeight,
+      journey.offsetTop,
+      journey.offsetHeight,
+    ].join("/");
+    if (layout === previous) return;
+    previous = layout;
+    cancelAnimationFrame(request);
+    request = requestAnimationFrame(() => ScrollTrigger.refresh());
   });
   observer.observe(document.querySelector("main"));
-  // An incoming deep link can resolve before the two stages have height.
-  if (
-    [
-      "#clinics", "#directions", "#appointments", "#articles", "#treatments", "#patient-care", "#about",
-      "#smiles",
-      "#planner",
-      "#faq",
-      "#specialists",
-      "#patient-voices",
-      "#estimate",
-    ].includes(location.hash) &&
-    performance.getEntriesByType("navigation")[0]?.type !== "back_forward"
-  ) {
-    document
-      .getElementById(location.hash.slice(1))
-      ?.scrollIntoView({ behavior: "instant" });
-  }
-  return () => {
-    observer.disconnect();
-    clearTimeout(request);
-    mm.revert();
+  return {
+    showClinic: (panel, behavior) => showClinic?.(panel, behavior),
+    dispose() {
+      observer.disconnect();
+      cancelAnimationFrame(request);
+      mm.revert();
+    },
   };
 }

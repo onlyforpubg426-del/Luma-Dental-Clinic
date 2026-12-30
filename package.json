@@ -9,6 +9,9 @@
     "test": "node tests/check.js",
     "lint": "eslint src tests scripts",
     "test:design": "node tests/design.js",
+    "test:foundations": "node tests/foundations.js",
+    "test:controls": "node tests/controls.js",
+    "test:choreography": "node tests/choreography.js",
     "test:browser": "node tests/interactions.js",
     "test:explorer": "node tests/explorer.js",
     "test:audit": "node tests/browser.js && node tests/compare.js"

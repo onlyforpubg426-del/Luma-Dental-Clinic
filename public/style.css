@@ -1,13 +1,175 @@
-:root{
-  --ink:#102f38;
-  --accent:#235d62;
-  --gutter:max(5.5vw, (100vw - 1800px)/2);
-  --paper:#f9f9f4;
-  --sky:#dcecf2;
-  --line:#10323d33;
-  --serif:var(--sans);
-  --ease:cubic-bezier(.2,.78,.24,1);
+/* Shared foundations for every route. Keep this in the first stylesheet so
+   the prerendered home page and linked inner pages use the same values. */
+:root {
+  --paper: #fff;
+  --warm: #f9f8f5;
+  --aqua: #319b99;
+  --ink: #142c42;
+  --quiet: #506172;
+  --accent: #105ebf;
+  --blue: var(--accent);
+  --pool: #f2f7fa;
+  --mist: #ecf5fa;
+  --sky: #e1eff8;
+  --line: #183e581f;
+  --focus: #2167be;
+  --focus-ring: 3px solid var(--focus);
+  /* Editorial aliases used by existing templates. */
+  --deep: var(--ink);
+  --lagoon: var(--accent);
+  --border: var(--line);
+  --ice: #e5f0f2;
+  --citron: #cbebff;
+
+  /* Preserve the user's default size as the floor, including on wide screens. */
+  font-size: clamp(100%, 1.08vw, 360%);
+  --sans: "Manrope", Arial, sans-serif;
+  --headline: "DM Serif Display", serif;
+  --serif: var(--sans);
+  --display: clamp(2.65rem, 4.65vw, 6rem);
+  --size-body: 1rem;
+  --size-label: .77rem;
+  --size-nav: clamp(.9rem, 1.12vw, 1.1rem);
+  --weight-copy: 400;
+  --weight-heading: 500;
+  --weight-label: 600;
+  --leading-heading: 1.06;
+  --leading-copy: 1.64;
+  --leading-ui: 1.5;
+  --tracking-heading: -.032em;
+  --tracking-display: -.022em;
+  --tracking-copy: -.01em;
+  --tracking-ui: -.018em;
+  --tracking-label: .13em;
+
+  --space-1: .25rem;
+  --space-2: .5rem;
+  --space-3: .75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space: clamp(var(--space-16), 6.7vw, 9rem);
+  --pageGap: clamp(var(--space-16), 7.8vw, 10rem);
+  --gutter: 6.2vw;
+  --bar: max(78px, 6.6vw);
+  --strip: max(34px, 2.1vw);
+  --target: 44px;
+
+  --radius-input: .84rem;
+  --radius-dialog: 12px;
+  --radius-panel: 26px;
+  --radius-pill: 6em;
+  --round: var(--curve);
+  --curve: clamp(18px, 1.6vw, 30px);
+  --lift: 0 12px 36px -16px #162f4526;
+  --shadow-header: 0 4px 22px #1039780c;
+  --shadow-menu: 0 18px 45px #102f3826;
+  --shadow-dialog: 0 24px 110px #001e3733;
+  --surface-header: #ffffffed;
+  --surface-chip: #ffffffed;
+  --surface-panel: var(--paper);
+  --surface-caption: #071e40c4;
+  --scrim: #031c3e73;
+  --blur-header: blur(22px);
+  --blur-chip: blur(12px);
+  --blur-caption: blur(8px);
+  --blur-scrim: blur(5px);
+
+  /* CSS owns simple state changes. Gesture and scroll settings live in
+     src/features/motionPolicy.js. Page navigation stays in the early head. */
+  --ease: cubic-bezier(.2,.78,.24,1);
+  --duration-feedback: .18s;
+  --duration-menu: .24s;
+  --duration-surface: .35s;
+  --duration-detail: .4s;
+  --release: var(--spring-release, var(--duration-feedback) var(--ease));
+  --panel: var(--spring-panel, var(--duration-menu) var(--ease));
+  --press-size: .975;
+  --card-press-size: .988;
 }
+@media (max-width: 980px) {
+  :root { --bar: 60px; --gutter: 5.5vw; }
+}
+@media (max-width: 720px) {
+  :root {
+    --bar: 56px;
+    --space: clamp(2.7rem, 11vw, var(--space-16));
+    --pageGap: var(--space);
+  }
+}
+
+/* Preferences are independent. Keep the dark photo caption and modal scrim
+   distinct from light controls, even when blur is unavailable. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+  :root {
+    --surface-header: var(--paper);
+    --surface-chip: var(--paper);
+    --surface-panel: var(--paper);
+    --surface-caption: var(--ink);
+    --scrim: #031c3eb3;
+    --blur-header: none;
+    --blur-chip: none;
+    --blur-caption: none;
+    --blur-scrim: none;
+  }
+  /* These elements also have local gradients and prefixed filters. */
+  header, .portraitBadge, .specialists .photoFrame span, .tour .tourImage > span,
+  .modelTools button, .highlights button, .showcase .photoPair figcaption {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  header, .portraitBadge, .specialists .photoFrame span, .tour .tourImage > span,
+  .modelTools button, .heroVisit .explore, .sceneToggle, .feedback .ratings button {
+    background: var(--paper) !important;
+  }
+}
+@media (prefers-contrast: more) {
+  :root {
+    --quiet: var(--ink);
+    --accent: #03499d;
+    --blue: #03499d;
+    --line: #37567b;
+    --focus: #002b6b;
+  }
+  header, .catalog, dialog, .visitFields, .portraitBadge,
+  .highlights button, .modelTools button, .sceneToggle, .heroVisit .explore,
+  .ratings button, .slotGrid button, .serviceTile, select, input:not([type=range]) {
+    outline: 1px solid var(--ink);
+    outline-offset: -1px;
+  }
+  :is(button, a, summary, input, select):focus-visible,
+  input:focus-visible + span, .compare:has(input:focus-visible) {
+    outline: var(--focus-ring) !important;
+    box-shadow: 0 0 0 3px var(--paper) !important;
+  }
+  :is(button, input, select):focus-visible { outline-offset: 3px; }
+  :is(button[aria-pressed=true], button[aria-selected=true], button[aria-current=step]) {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
+  body .iceHero .heroVisit .heroActions .primary { background: var(--blue); }
+  body main .iceIntro #luma-heading .smileLine, body .studioFooter .wordmark em {
+    color: var(--accent);
+    -webkit-text-fill-color: currentColor;
+  }
+}
+@media (forced-colors: active) {
+  :root { --focus: Highlight; }
+  dialog, header, .catalog, .pill, .highlights button, .serviceTile {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  :is(button[aria-pressed=true], button[aria-selected=true], button[aria-current=step]) {
+    outline: 2px solid Highlight;
+    text-decoration: underline;
+  }
+  :focus-visible, input:focus-visible + span, .compare:has(input:focus-visible) {
+    outline: 3px solid Highlight !important;
+  }
+}
+
 nav,.brand,.pill,.scroll,.kicker,summary,.close{display:flex;align-items:center}
 nav a,.text-link{position:relative;padding:5px 0}
 nav a:after,.text-link:after{content:"";position:absolute;bottom:1px;left:0;width:100%;height:1px;background:currentColor;transform:scaleX(0);transform-origin:right;transition:transform .4s var(--ease)}
@@ -17,40 +179,83 @@ nav a:hover:after,nav a[aria-current]:after,.text-link:after{transform:scaleX(1)
 
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:78px}
-body{margin:0;color:var(--ink);background:var(--paper);font:410 1rem/1.5 var(--sans);letter-spacing:-.018em}
+body{margin:0;color:var(--ink);background:var(--paper);font:400 var(--size-body)/var(--leading-ui) var(--sans);letter-spacing:var(--tracking-ui)}
 button,input,select,textarea,option,svg text,input::-webkit-datetime-edit{font-family:inherit}
 a,button,input,select{font:inherit;letter-spacing:inherit;color:inherit}
 a{text-decoration:none}
 button,summary,select{cursor:pointer}
 button{border:none;background:none;padding:0}
 button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-:focus-visible{outline:3px solid #2167be;outline-offset:5px}
+:focus-visible{outline:var(--focus-ring);outline-offset:5px}
 ::selection{background:#a7dafe;color:#091f35}
 svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .symbols{position:absolute;width:0;height:0}
 .skip{position:fixed;z-index:10;top:-8rem;background:white;padding:1em}
 .skip:focus{top:0}
-.text-link{font-weight:580;display:inline-block}
+.text-link{font-weight:600;display:inline-block}
 .text-link:hover:after{animation:underline .65s var(--ease)}
 @keyframes underline{48%{transform:scaleX(0);transform-origin:right}49%{transform-origin:left;transform:scaleX(0)}}
-.pill{isolation:isolate;position:relative;overflow:hidden;justify-content:center;gap:.72em;line-height:1.2;font-size:clamp(1rem,1.16vw,1.25rem);font-weight:550;letter-spacing:-.018em;padding:1.16em 1.72em;border-radius:6em;transition:transform .45s var(--ease),box-shadow .4s}
+.pill{isolation:isolate;position:relative;overflow:hidden;justify-content:center;gap:.72em;line-height:1.2;font-size:clamp(1rem,1.16vw,1.25rem);font-weight:600;letter-spacing:var(--tracking-ui);padding:1.16em 1.72em;border-radius:var(--radius-pill);transition:transform var(--duration-menu) var(--ease),box-shadow var(--duration-detail),scale var(--release)}
 .pill:before{content:"";inset:0;position:absolute;z-index:-1;background:var(--accent);clip-path:circle(0% at var(--x,50%) 105%);transition:clip-path .58s var(--ease)}
 .pill:hover:before{clip-path:circle(150% at var(--x,50%) 105%)}
-.pill:hover{transform:translateY(-3px);box-shadow:0 12px 24px #0b20341c}
-.pill:active{transform:scale(.97)}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){.pill:hover{transform:translateY(-1px);box-shadow:0 6px 16px #0b203417}}
+/* Keep the reflection above the hover fill and behind the button label. */
+@media (prefers-reduced-motion: no-preference) {
+  .branchAction {position:relative}
+  .branchAction, .floatVisit {isolation:isolate;overflow:hidden}
+  :is(.pill.primary, .pill[data-book], .benefit .pill, .branchAction, .floatVisit):not(:disabled, [aria-disabled="true"], [inert] *)::after {
+    content:"";
+    position:absolute;
+    pointer-events:none;
+    z-index:-1;
+    inset:-15% 0;
+    background:linear-gradient(90deg,transparent 24%,#a8e5ff38 40%,#ffffff8c 49%,#ffffff30 56%,transparent 76%);
+    transform:translateX(-100%) skewX(-22deg);
+    animation:var(--cta-motion, none);
+  }
+  :is(.pill, .branchAction, .floatVisit):is(:focus-visible, :hover) {
+    --cta-motion:ctaHighlight 1.6s ease-out;
+  }
+  @keyframes ctaHighlight {
+    27%, 100% {transform:translateX(100%) skewX(-22deg)}
+  }
+}
+/* Press on contact. The browser owns activation, cancellation and keyboard input.
+   Individual scale leaves existing scroll and hover transforms intact. */
+:where(.close, .branchAction, .branchTabs button, .slotGrid button, .contactLinks button,
+       .motionButton, .requestQuote, .addTreatment, .profileTile, .need, .readingList a) {
+  transition: scale var(--release);
+}
+:is(.serviceTile, .profileTile, .need, .readingList a, .lookup button) {
+  --press-size: var(--card-press-size);
+}
+:is(.pill, .close, .branchAction, .branchTabs button, .slotGrid button, .contactLinks button,
+    .railControls button, .motionButton, .requestQuote, .finderTabs button, .serviceTile,
+    .highlights button, .lookup button, .addTreatment, .planner button,
+    .profileTile, .need, .readingList a):where(:not(:disabled, [aria-disabled=true])):active {
+  --release: 0s;
+  filter: brightness(.92);
+  @media (prefers-reduced-motion: no-preference) {
+    scale: var(--press-size);
+  }
+  @media (forced-colors: active) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
 h1,h2,h3,p{margin:0}
-h1,h2,.ribbon{font-variation-settings:"opsz" 32;font-weight:395;letter-spacing:-.055em;line-height:.98;word-spacing:.012em;text-wrap:balance}
+h1,h2,.ribbon{font-variation-settings:"opsz" 32;font-weight:400;letter-spacing:-.055em;line-height:.98;word-spacing:.012em;text-wrap:balance}
 h1{font-size:clamp(4rem,min(6.68vw,12.6svh),12rem);line-height:.945;margin-left:-.052em;letter-spacing:-.056em}
 .pad,.care{padding:clamp(85px,9.6vw,220px) var(--gutter)}
 .about,.faq{display:grid;align-items:center;grid-template-columns:42% 45%;justify-content:space-between}
 .portrait{position:relative}
 .photo{overflow:hidden;aspect-ratio:1/1.14;border-radius:50% 50% 1.8rem 1.8rem;background:#b5cfdf}
 .photo img{width:100%;height:116%;object-fit:cover;transform:translateY(var(--shift,-7%))}
-.kicker{font-size:.98rem;gap:.56em;font-weight:540;margin-bottom:1.7rem}
+.kicker{font-size:.98rem;gap:.56em;font-weight:500;margin-bottom:1.7rem}
 .kicker svg{width:1.18em}
 
 h2{font-size:clamp(3.5rem,6.42vw,10.5rem)}
-p{color:var(--quiet);line-height:1.56;font-weight:420;letter-spacing:-.018em;font-size:clamp(1rem,1.28vw,1.5rem);max-width:43em}
+p{color:var(--quiet);line-height:1.56;font-weight:400;letter-spacing:-.018em;font-size:clamp(1rem,1.28vw,1.5rem);max-width:43em}
 .story p{margin-top:1.25em;max-width:31em}
 .story .text-link{margin-top:1.8rem}
 .tile{aspect-ratio:1;background-image:url("assets/treatments.webp");background-size:201% 201%;border-radius:6%;box-shadow:0 12px 30px #052b4814}
@@ -77,22 +282,31 @@ summary:hover{color:var(--accent)}
 .end img{position:absolute;width:100%;height:100%;object-fit:cover;inset:0;z-index:-1}
 footer{background:var(--ink);color:white}
 footer .brand img{filter:brightness(0) invert(1)}
-footer{padding-block:3rem;gap:1.5em}
+footer{padding-block:var(--space-12);gap:1.5em}
 footer .brand{font-size:1.45rem}
 small{font-size:.94rem}
-dialog{border:0;border-radius:12px;width:min(94%,570px);padding:clamp(1.3rem,4.6vw,2.5rem);color:var(--ink);background:var(--paper);max-height:94dvh;box-shadow:0 24px 110px #001e3733;overscroll-behavior:contain}
-dialog[open]{animation:appear .5s var(--ease)}
-dialog::backdrop{background:#041e34a1;backdrop-filter:blur(8px)}
+dialog{border:0;border-radius:var(--radius-dialog);width:min(94%,570px);padding:clamp(1.3rem,4.6vw,2.5rem);color:var(--ink);background:var(--paper);max-height:94dvh;box-shadow:var(--shadow-dialog);overscroll-behavior:contain}
+dialog::backdrop{background:var(--scrim);backdrop-filter:var(--blur-scrim)}
+@media (prefers-reduced-motion: no-preference) {
+  dialog[open] {
+    transition: transform var(--panel), opacity var(--duration-feedback);
+  }
+  dialog[open]::backdrop {transition: opacity var(--duration-feedback)}
+  @starting-style {
+    dialog[open] {opacity: 0; transform: translateY(8px) scale(.985)}
+    dialog[open]::backdrop {opacity: 0}
+  }
+}
 html:has(dialog[open]){overflow:hidden}
-.close{position:absolute;top:1rem;right:1rem;height:44px;width:44px;background:#e6f1f8}
-dialog h2{font:390 clamp(2.65rem,5vw,3.9rem)/1 var(--serif);letter-spacing:-.041em;margin-bottom:.22em;text-align:left}
+.close{position:absolute;top:var(--space-4);right:var(--space-4);height:var(--target);width:var(--target);background:#e6f1f8}
+dialog h2{font:400 clamp(2.65rem,5vw,3.9rem)/1 var(--serif);letter-spacing:-.041em;margin-bottom:.22em;text-align:left}
 dialog p{font-size:1rem;line-height:1.5}
 h3{font-size:1.15rem;margin:1.25em 0 .2em;font-weight:600}
 dialog .pill{margin-top:1.6em;width:100%;font-size:1rem}
-form{display:grid;gap:1rem;margin-top:1.5rem}
+form{display:grid;gap:var(--space-4);margin-top:var(--space-6)}
 form .pill{margin-top:.5em}
-form label,legend{font-size:.95rem;font-weight:550}
-input,select,fieldset span{background:white;border:1px solid #bdcdd9;border-radius:5px;padding:.85em;width:100%;margin-top:.4em;font-weight:430;font-size:1rem;min-width:0}
+form label,legend{font-size:.95rem;font-weight:600}
+input,select,fieldset span{background:white;border:1px solid #bdcdd9;border-radius:5px;padding:.85em;width:100%;margin-top:.4em;font-weight:400;font-size:1rem;min-width:0}
 select{appearance:none;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='20' height='20' stroke='%230c2944' fill='none' stroke-width='1.8'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") right 14px center no-repeat;padding-right:2.3rem}
 fieldset,legend{padding:0;margin:0;border:none;min-width:0}
 fieldset{display:flex;gap:6px}
@@ -100,7 +314,7 @@ fieldset label{flex:1;position:relative}
 fieldset span{display:block;text-align:center;padding:.8em .3em;font-size:.925rem;cursor:pointer}
 fieldset input{position:absolute;opacity:0;width:1px}
 input:checked+span{background:#d6eaf8;border-color:#345e80}
-input:focus-visible+span{outline:2px solid #2167be}
+input:focus-visible+span{outline:2px solid var(--focus)}
 .review .text-link{display:block;margin:1em auto 0}
 #selection{white-space:pre-line}
 [hidden]{display:none!important}
@@ -108,11 +322,11 @@ input:focus-visible+span{outline:2px solid #2167be}
 @keyframes appear{from{opacity:0;transform:translateY(21px)}}
 @keyframes settle{from{opacity:0;translate:0 1.25em}}
 @media(prefers-reduced-motion:no-preference){
-  .in details{animation:settle .7s var(--ease) backwards}
+  .in details{animation:settle 1.25s var(--ease) backwards}
   .in details:nth-child(2){animation-delay:.1s}
   .in details:nth-child(3){animation-delay:.2s}
   .in details:nth-child(4){animation-delay:.3s}
-  .ready [data-in]{transition:opacity .8s,transform 1.05s var(--ease)}
+  .ready [data-in]{transition:opacity 1.35s,transform 1.7s var(--ease)}
   .ready [data-in]:not(.in){opacity:0;transform:translateY(52px)}
   .photo{transition:clip-path 1.3s var(--ease);clip-path:inset(0)}
   .ready .portrait:not(.in) .photo{clip-path:inset(0 0 95% 0)}
@@ -121,6 +335,11 @@ input:focus-visible+span{outline:2px solid #2167be}
   html{scroll-behavior:auto}
   *,*:before,*:after{animation:none!important;transition:none!important}
   .end img{transform:none!important}
+  /* Keep layout transforms (e.g. the offsets positioning the hotspots). */
+  .pill:is(:hover,:active),.heroVisit .explore:hover svg{transform:none!important}
+  .highlights button:is(:hover,:focus-visible){scale:none!important}
+  .highlights button:is(:hover,:focus-visible) svg:last-child{rotate:none!important}
+  .portraitBadge:hover img{rotate:-12deg!important}
 }
 
 #treatment{padding:0;width:min(94%,850px);background:var(--paper)}
@@ -132,7 +351,7 @@ input:focus-visible+span{outline:2px solid #2167be}
 .options h3{margin-top:.95rem;margin-bottom:.15rem;font-size:1.03rem}
 .options p{font-size:1rem}
 .end {border-radius:0}
-.end h2 {margin:0 0 .38em -.045em; font:360 clamp(4rem,8.8vw,13rem)/.92 var(--serif); letter-spacing:-.052em; color:var(--ink)}
+.end h2 {margin:0 0 .38em -.045em; font:400 clamp(4rem,8.8vw,13rem)/.92 var(--serif); letter-spacing:-.052em; color:var(--ink)}
 .end .pill {background:var(--ink); color:white; font-size:clamp(.95rem,1.13vw,1.2rem)}
 .end .pill:before {background:var(--accent)}
 .end:before {content:""; position:absolute; inset:0; background:linear-gradient(90deg,#e6f2f6bd,transparent 65%); z-index:-1}
@@ -156,18 +375,26 @@ footer{display:block;padding-block:4rem 2rem;overflow:hidden}
 
 
 /* Booking and service dialogs */
-dialog h2 em {color:var(--accent); font-style:italic}
+dialog h2 em {color:var(--accent); font-style: normal}
 dialog .kicker {font-size:.77rem; text-transform:uppercase; letter-spacing:.115em; color:var(--accent); margin-bottom:1.6rem}
 dialog .kicker svg {width:1.45em; height:1.45em}
 dialog .close {background:var(--sky)}
 dialog .close:hover {background:#bed9e6}
 #booking form {margin-top:1.4em; gap:.86em; grid-template-columns:minmax(0,1fr)}
-#booking label, #booking legend {min-width:0; color:var(--ink); font-weight:520}
+#booking label, #booking legend {min-width:0; color:var(--ink); font-weight:500}
 #booking :is(select,input[type=date]) {border-color:#9ab2bb; min-height:48px}
 #booking input:checked+span {background:var(--ink); border-color:var(--ink); color:white}
 #booking form .pill {margin-top:.5rem}
-#booking .pill {font-weight:510; padding:1.12em 1em}
-#selection {background:#e3eff4; padding:1.1em 1.24em; border-left:2px solid var(--accent); margin-top:1em; line-height:1.85; color:var(--ink)}
+#booking .pill {font-weight:500; padding:1.12em 1em}
+#selection {margin:1em 0 1.4em;line-height:1.5;color:var(--ink)}
+#selection div {display:grid;grid-template-columns:30% 1fr;gap:.5em;border-top:1px solid var(--line);padding:.68rem 0}
+#selection dt {color:var(--quiet)}
+#selection dd {margin:0;font-weight:500}
+#booking .review h3 {font-size:1.1rem}
+#booking .edit {min-height:44px}
+#booking .branchTabs {width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.3rem}
+#booking .branchTabs button {padding-inline:.12rem;min-height:44px}
+#booking fieldset span {border-radius:.65rem}
 #treatment .directoryLink {margin-top:.85em}
 #treatment .detail-art {border-radius:5px}
 @media(max-width:520px) {

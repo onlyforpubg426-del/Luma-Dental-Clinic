@@ -18,7 +18,7 @@ export const timing = {
 // Motion uses seconds. Presets for discrete controls, not scroll timelines.
 // Do not mount a spring when reducedMotion().matches is true.
 export const springs = {
-  release: { type: "spring", duration: 0.24, bounce: 0 },
+  release: { type: "spring", duration: 0.21, bounce: 0 },
   indicator: { type: "spring", duration: 0.32, bounce: 0 },
-  panel: { type: "spring", duration: 0.38, bounce: 0 },
+  panel: { type: "spring", duration: 0.31, bounce: 0 },
 };

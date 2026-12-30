@@ -1,33 +1,18 @@
 /* Locally served Google Fonts. */
 @font-face {
-  font-family: "DM Sans";
-  src: url(/assets/dm-sans.woff2) format("woff2");
-  font-weight: 400 800;
+  font-family: "Manrope";
+  src: url(/assets/manrope.woff2) format("woff2");
+  font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
-  font-family: "Instrument Serif";
-  src: url(/assets/instrument-italic.woff2) format("woff2");
+  font-family: "DM Serif Display";
+  src: url(/assets/dm-serif-display.woff2) format("woff2");
   font-weight: 400;
-  font-style: italic;
+  font-style: normal;
   font-display: swap;
 }
 
-:root {
-  --ink: #09254c;
-  --quiet: #3f5673;
-  --accent: #0760ca;
-  --pool: #f1f8ff;
-  --sky: #e2f2ff;
-  --line: #16477a24;
-  --gutter: 6.2vw;
-  --blue: linear-gradient(115deg, #0679ec, #0654ce);
-  --sans: "DM Sans", Arial, sans-serif;
-  --serif: var(--sans);
-  --italic: "Instrument Serif", Georgia, serif;
-  --bar: max(78px, 6.6vw);
-  --display: clamp(2.65rem, 4.65vw, 6rem);
-}
 body,
 body header nav,
 body :is(h1, h2, h3, h4, .brand, .wordmark, .label, .eyeline, .quote, .kicker),
@@ -35,33 +20,24 @@ body .studioFooter .wordmark {
   font-family: var(--sans);
 }
 body :is(h1, h2, h3, h4) {
-  font-weight: 540;
-  letter-spacing: -0.048em;
-}
-body main :is(h1, h2) em, body .signature p em {
-  font-family: var(--italic);
-  font-weight: 400;
-  font-style: italic;
-  letter-spacing: -0.025em;
-  font-size: 1.14em;
-  line-height: 0.9;
-  color: var(--accent);
+  font-weight: var(--weight-heading);
+  letter-spacing: var(--tracking-heading);
 }
 body main h2 {
-  line-height: 1.06;
+  line-height: var(--leading-heading);
 }
 body main p {
-  font-weight: 430;
-  line-height: 1.58;
-  letter-spacing: -0.01em;
+  font-weight: var(--weight-copy);
+  line-height: var(--leading-copy);
+  letter-spacing: var(--tracking-copy);
 }
 body .eyeline,
 body .label,
 .specialty {
-  font-weight: 680;
-  letter-spacing: 0.13em;
-  line-height: 1.5;
-  font-size: 0.77rem;
+  font-weight: var(--weight-label);
+  letter-spacing: var(--tracking-label);
+  line-height: var(--leading-ui);
+  font-size: var(--size-label);
 }
 body .eyeline:before,
 .specialty:before {
@@ -72,29 +48,29 @@ body .eyeline:before,
   height: 2px;
   border-radius: 0;
   margin: 0 0.95em 0.16em 0;
-  background: linear-gradient(90deg, #0a60e4, #46c8ff);
+  background: var(--aqua);
 }
 body header:not(.scrolled) {
   background: transparent;
 }
 body header:is(.scrolled, .expanded) {
-  background: #ffffffed;
-  box-shadow: 0 4px 22px #1039780c;
-  backdrop-filter: blur(22px);
+  background: var(--surface-header);
+  box-shadow: var(--shadow-header);
+  backdrop-filter: var(--blur-header);
 }
 body header .brand,
 body header:not(.scrolled) .brand {
   font-size: clamp(1.4rem, 1.94vw, 2rem);
   letter-spacing: -0.057em;
-  font-weight: 690;
+  font-weight: 600;
 }
 body header .brand img {
   width: 1.45em;
 }
 body header nav,
 body header:not(.scrolled) nav {
-  font-size: clamp(0.9rem, 1.12vw, 1.1rem);
-  font-weight: 540;
+  font-size: var(--size-nav);
+  font-weight: 500;
 }
 body header .pill.glass,
 body.inside header .pill.glass,
@@ -105,7 +81,7 @@ body header.scrolled .pill.glass {
   font-size: 0.975rem;
   height: 3.06rem;
   padding: 0 1.52em;
-  font-weight: 570;
+  font-weight: 600;
   gap: 1em;
 }
 body header .pill.glass:before {
@@ -122,7 +98,8 @@ body header .pill.glass:before {
     background: #c4e4ff90;
   }
   body header .catalogToggle {
-    margin-right: 0.55em;
+    min-width: var(--target);
+    margin-right: max(0px, .55em - 6px);
   }
 }
 @media (min-width: 981px) and (max-width: 1150px) {
@@ -131,10 +108,6 @@ body header .pill.glass:before {
   }
 }
 @media (max-width: 980px) {
-  :root {
-    --bar: 72px;
-    --gutter: 5.5vw;
-  }
   body header,
   body header:not(.scrolled),
   body header.scrolled {
@@ -199,7 +172,7 @@ body header .pill.glass:before {
   margin-bottom: 1.8em;
 }
 body main .iceIntro h1 {
-  font: 560 7.32vw/0.98 var(--sans);
+  font: 400 7.32vw/1.02 var(--headline);
   letter-spacing: -0.071em;
   white-space: nowrap;
   word-spacing: 0;
@@ -208,7 +181,7 @@ body main .iceIntro h1 em {
   position: relative;
   display: inline-block;
   color: #0667db;
-  font: italic 400 1.23em/0.97 var(--italic);
+  font: inherit;
   letter-spacing: -0.042em;
 
   padding: 0 0.09em 0.19em 0.045em;
@@ -236,29 +209,29 @@ body main .iceIntro p {
   gap: 0.9rem;
   margin-top: 2.05rem;
 }
-.iceIntro .heroActions .pill {
+.heroVisit .heroActions .pill {
   font-size: clamp(0.95rem, 1.18vw, 1.22rem);
   height: 3.52em;
   padding: 0 1.62em;
   white-space: nowrap;
-  font-weight: 590;
+  font-weight: 600;
 }
 .iceIntro .primary {
   box-shadow:
     0 0.55em 1.3em -0.45em #0965d864,
     inset 0 1px 1px #ffffff59;
 }
-.iceIntro .explore {
+.heroVisit .explore {
   border: 1px solid #a4beda;
   background: #ffffff45;
 }
-.iceIntro .explore:before {
+.heroVisit .explore:before {
   background: white;
 }
-.iceIntro .explore svg {
+.heroVisit .explore svg {
   width: 1.05em;
 }
-.iceIntro .explore:hover svg {
+.heroVisit .explore:hover svg {
   transform: translateY(3px);
 }
 .teamPreview,
@@ -278,7 +251,7 @@ body main .iceIntro p {
 .teamPreview strong {
   gap: 0.45em;
   color: var(--ink);
-  font-weight: 640;
+  font-weight: 600;
   font-size: 1.08em;
 }
 .teamPreview svg {
@@ -422,7 +395,7 @@ body main .iceIntro p {
   align-items: center;
   gap: 0.63em;
   font-size: 0.88rem;
-  font-weight: 540;
+  font-weight: 500;
   min-height: 44px;
   color: #2d547a;
 }
@@ -456,24 +429,6 @@ body main .iceIntro p {
   .sceneToggle {
     display: grid;
   }
-  .iceIntro > * {
-    animation: blueRise 0.8s var(--ease) backwards;
-  }
-  .iceIntro h1 {
-    animation-delay: 0.06s;
-  }
-  .iceIntro p {
-    animation-delay: 0.14s;
-  }
-  .heroActions {
-    animation-delay: 0.2s;
-  }
-  .teamPreview {
-    animation-delay: 0.26s;
-  }
-  .iceScene {
-    animation: arrive 1.22s var(--ease) backwards;
-  }
   .iceArt {
     animation: floatTooth 6s ease-in-out infinite;
   }
@@ -488,12 +443,6 @@ body main .iceIntro p {
   }
   .iceHero:is([data-paused="true"], .away) * {
     animation-play-state: paused;
-  }
-}
-@keyframes arrive {
-  from {
-    opacity: 0;
-    transform: translateY(4%) rotate(-9deg) scale(0.86);
   }
 }
 @keyframes floatTooth {
@@ -526,7 +475,7 @@ body main .iceIntro p {
   }
 }
 @media (max-width: 1060px) {
-  .iceIntro .heroActions .pill {
+  .heroVisit .heroActions .pill {
     font-size: clamp(0.83rem, 1.52vw, 1rem);
     padding-inline: 1.21em;
   }
@@ -568,7 +517,7 @@ body main .iceIntro p {
     margin-top: 1.45rem;
     justify-content: center;
   }
-  .iceIntro .heroActions .pill {
+  .heroVisit .heroActions .pill {
     font-size: clamp(0.8rem, 3.5vw, 1rem);
     height: 3.5em;
     padding-inline: 1.22em;
@@ -603,12 +552,12 @@ body main .iceIntro p {
   }
 }
 @media (max-width: 359px) {
-  .iceIntro .heroActions .pill {
+  .heroVisit .heroActions .pill {
     padding-inline: 0.94em;
     font-size: 0.77rem;
     height: 44px;
   }
-  .iceIntro .heroActions {
+  .heroVisit .heroActions {
     gap: 0.42rem;
   }
 }
@@ -715,7 +664,7 @@ body main .iceIntro p {
 }
 .services .studioNumbers b {
   font-size: 2.45rem;
-  font-weight: 490;
+  font-weight: 500;
   letter-spacing: -0.058em;
 }
 .services .studioNumbers a:hover {
@@ -726,7 +675,7 @@ body main .iceIntro p {
 }
 .services .finderTabs button {
   font-size: 1rem;
-  transition: background-color 0.24s;
+  transition: background-color 0.24s, scale var(--release);
   line-height: 1.25;
 }
 .serviceTile {
@@ -752,7 +701,7 @@ body main .iceIntro p {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0;
-  font-weight: 560;
+  font-weight: 600;
   line-height: 1.16;
   font-size: clamp(1.15rem, 1.74vw, 2.2rem);
 }
@@ -845,25 +794,16 @@ body main .iceIntro p {
   .serviceTile:is(:hover, :focus-visible) .artSlot {
     transform: scale(1.06);
   }
-  .readingList.in a,
-  .visitFields.in,
-  .feedback.in .ratings button {
-    animation: blueRise 0.65s var(--ease) backwards;
-  }
-  .readingList.in a:nth-child(2),
-  .feedback.in .ratings button:nth-child(2) {
-    animation-delay: 0.09s;
-  }
-  .readingList.in a:nth-child(3),
-  .feedback.in .ratings button:nth-child(3) {
-    animation-delay: 0.18s;
-  }
+
 }
 
 /* Cooler paper and navy divide the long homepage into chapters. */
 body main #about,
 body main .patients.editorial {
   background: linear-gradient(125deg, #f4faff, #e2f1ff);
+}
+body main .journey {
+  background: #fff;
 }
 body main .directions {
   background: linear-gradient(12deg, #e6f4ff, white 80%);
@@ -916,9 +856,9 @@ body main .directions {
 .reviewWalls.offscreen .reviewBelt {
   animation-play-state: paused;
 }
-body main #planner,
 body.inside main > .studio:has(+ #planner) {
-  background: var(--pool);
+  background: var(--warm);
+  padding-bottom: var(--space);
 }
 #planner .model {
   background: radial-gradient(ellipse at 50% 45%, #f7fdff, #d9edff);
@@ -967,10 +907,10 @@ body .studioFooter .gumline img {
 }
 body dialog .kicker {
   color: var(--accent);
-  font-weight: 610;
+  font-weight: 600;
 }
 body dialog h2 em {
-  font: italic 1.12em/0.9 var(--italic);
+  font: inherit;
   color: var(--accent);
   letter-spacing: -0.023em;
 }
@@ -978,31 +918,23 @@ body dialog select,
 body dialog input,
 body.inside .filters select,
 body.inside .matchBar select {
-  border-radius: 0.84rem;
+  border-radius: var(--radius-input);
   border: 1px solid #b5cbe4;
-}
-body dialog::backdrop {
-  background: #031c3e73;
-  backdrop-filter: blur(5px);
 }
 
 /* Shared interior pages */
 body.inside main > :is(.opening, .feature, .studio):first-child {
-  background:
-    radial-gradient(ellipse 65vw 34rem at 100% 0, #d4edff, transparent),
-    linear-gradient(#f7fbff, var(--pool) 39rem);
+  background: var(--warm);
 }
 body.inside main .studio:has(.sequence),
 body.inside main .studio:has(.treatmentList) {
   background: white;
 }
-body.inside main :is(.opening, .studio, .feature) h1 {
-  font-weight: 520;
-  letter-spacing: -0.058em;
+body.inside main .studio:has(.clinicians):not(:first-child) {
+  background: var(--warm);
 }
-body.inside main .studio h2 {
-  font-weight: 510;
-  letter-spacing: -0.05em;
+body.inside main .studio:has(> details):not(:first-child) {
+  background: white;
 }
 body main .studio > .rise > .label:before,
 body.inside main .opening .label:before {
@@ -1012,7 +944,7 @@ body.inside main .opening .label:before {
   width: 2.4em;
   height: 2px;
   margin: 0 0.9em 0.14em 0;
-  background: linear-gradient(90deg, #0a60e4, #46c8ff);
+  background: var(--aqua);
 }
 body.inside main .opening .label {
   gap: 0;
@@ -1022,12 +954,12 @@ body.inside main .opening p {
   color: var(--quiet);
 }
 body.inside main .directory .category h3 {
-  font-weight: 510;
+  font-weight: 500;
   letter-spacing: -0.04em;
 }
 body.inside .category .label {
   font-size: 0.97rem;
-  font-weight: 650;
+  font-weight: 600;
 }
 body.inside .directory .category a {
   transition: color 0.28s;
@@ -1077,7 +1009,7 @@ body .facade text {
   z-index: 2;
 }
 .iceHero .specialty:before,
-body .iceIntro .heroActions .primary {
+body .heroVisit .heroActions .primary {
   background: #0862d8;
 }
 .iceHero .lightField {
@@ -1095,9 +1027,6 @@ body .iceIntro .heroActions .primary {
 .iceHero.inFlight .modelTools button,
 .iceHero.inFlight .sceneToggle {
   pointer-events: none;
-}
-.iceHero .iceScene {
-  animation: none;
 }
 .iceHero .iceArt {
   will-change: translate, scale;
@@ -1152,31 +1081,40 @@ body .iceIntro .heroActions .primary {
   }
 }
 
-/* Shared headline rhythm and the same two typefaces throughout the site. */
-body main :is(h1, h2):not(#luma-heading),
-body dialog h2 {
+/* Keep the display face confined to editorial headings, including split words.
+   These roles override component font shorthands on both home and inner pages. */
+body {
+  font-synthesis: none;
+  font-weight: var(--weight-copy);
+}
+body :is(em, i, cite, address, blockquote, q) {
+  font-style: normal;
+}
+body :is(h1, h2, .benefit h3),
+body :is(h1, h2, .benefit h3) :is(em, .detailLine, .smileLine, .headlinePiece) {
+  font-family: var(--headline) !important;
+  font-weight: 400 !important;
+  letter-spacing: var(--tracking-display) !important;
+}
+body :is(h1, h2, .benefit h3) {
+  text-wrap: balance;
+}
+body :is(h1, h2, .benefit h3) em {
+  font-size: inherit !important;
+  line-height: inherit !important;
+  color: inherit;
+}
+body :is(button, .pill, .moreLink, .eyeline, .label, label, strong, b, summary, .brand) {
+  font-weight: 600 !important;
+}
+body header nav, body header:not(.scrolled) nav { font-weight: 500; }
+body .studioFooter .wordmark,
+body .studioFooter .wordmark em {
   font-family: var(--sans);
-  font-weight: 560;
-  letter-spacing: -0.058em;
+  font-weight: 600;
+  letter-spacing: -.065em;
 }
-body main :is(h1, h2):not(#luma-heading) em,
-body .benefit h3 em,
-body .studioFooter .wordmark em {
-  font-family: var(--italic);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.035em;
-}
-body .benefit h3 em {
-  font-size: 1.16em;
-  color: var(--accent);
-}
-body .studioFooter .wordmark em {
-  font-size: 1.1em;
-}
-body .studioFooter .wordmark {
-  font-weight: 560;
-}
+body .studioFooter .wordmark em { font-size: 1em; }
 body .planGoals .glassArt {
   mix-blend-mode: normal;
 }
@@ -1231,9 +1169,11 @@ body .serviceTile .glassArt {
   .choreographed .serviceCell .serviceTile:focus-visible {
     opacity: 1;
   }
-  .choreographed .serviceGrid:not([hidden]) .serviceCell:first-child .glassArt {
-    opacity: var(--merge, 1);
-    clip-path: inset(0 0 var(--reveal, 0%) 0);
+  @media (min-width: 851px) {
+    .choreographed .serviceGrid:not([hidden]) .serviceCell:first-child .glassArt {
+      opacity: var(--merge, 1);
+      clip-path: inset(0 0 var(--reveal, 0%) 0);
+    }
   }
   .choreographed .serviceCell:first-child .serviceTile {
     box-shadow:

@@ -221,6 +221,7 @@ export default function Molar() {
             turn = 0,
             peak = 0;
           const path = flight(hero, surface, signal);
+          const compact = matchMedia("(max-width: 850px)");
           let time = 0,
             last = 0,
             stopped = hero.dataset.paused === "true";
@@ -228,15 +229,19 @@ export default function Molar() {
             frame = 0;
             if (!inside || document.hidden) return;
             const elapsed = Math.min(64, now - last);
-            if (elapsed >= 32 || drag || stopped || peak > 0.01) {
+            // Let the compositor follow every scroll frame. On phones the
+            // glass shading can update at a lower cadence than its position.
+            const phone = compact.matches;
+            if (phone && !stopped) ({ turn, peak } = path(elapsed));
+            if (elapsed >= 32 || drag || stopped || (!phone && peak > 0.01) || Math.abs(target + pointer - yaw) > 0.01) {
               last = now;
               if (!stopped) {
                 time += elapsed / 1000;
-                ({ turn, peak } = path(elapsed));
+                if (!phone) ({ turn, peak } = path(elapsed));
               }
               const ease = stopped
                 ? 1
-                : 1 - Math.exp(-elapsed / (drag ? 38 : 130));
+                : 1 - Math.exp(-elapsed / (drag ? 18 : 115));
               yaw += (target + pointer - yaw) * ease;
               pitch += (tilt - pitch) * ease;
               // Keep the two halves synchronized with the tooth's render clock.
@@ -247,14 +252,16 @@ export default function Molar() {
                 field.style.translate =
                   22 * Math.sin(yaw) + "px " + 38 * pitch + "px";
               }
-              model.draw(
-                (yaw + 0.14 * Math.sin(time * 0.86)) * (1 - turn) +
-                  turn * 2 * Math.PI,
-                (pitch + 0.052 * Math.sin(time * 1.13)) * (1 - turn) +
-                  0.49 * peak,
-                0.5 * Math.sin(time) + 0.85 * peak,
-              );
-              surface.parentElement.classList.add("rendered");
+              if (turn < 1 || stopped) {
+                model.draw(
+                  (yaw + 0.105 * Math.sin(time * 0.74)) * (1 - turn) +
+                    (phone ? 0.56 * peak : turn * 2 * Math.PI),
+                  (pitch + 0.04 * Math.sin(time * 0.95)) * (1 - turn) +
+                    0.34 * peak,
+                  0.5 * Math.sin(time) + 0.85 * peak,
+                );
+                surface.parentElement.classList.add("rendered");
+              }
             }
             if (!stopped) queue();
           }
@@ -320,7 +327,7 @@ export default function Molar() {
             (e) => {
               if (!e.isPrimary || e.button !== 0) return;
               surface.setPointerCapture(e.pointerId);
-              drag = { x: e.clientX, y: e.clientY, start: target };
+              drag = { x: e.clientX, y: e.clientY, start: yaw };
               pointer = 0;
             },
             { signal },
@@ -346,8 +353,8 @@ export default function Molar() {
                 );
                 queue();
               } else if (!stopped && e.pointerType === "mouse") {
-                pointer = (e.clientX / innerWidth - 0.5) * 0.39;
-                tilt = (e.clientY / innerHeight - 0.5) * 0.19;
+                pointer = (e.clientX / innerWidth - 0.5) * 0.28;
+                tilt = (e.clientY / innerHeight - 0.5) * 0.13;
               }
             },
             { signal },
@@ -420,6 +427,8 @@ export default function Molar() {
           <div className="reflection" />
           <div className="iceArt">
             <picture>
+              {/* Match the preload. Width descriptors change naturalWidth and
+                  cause both WebGL models to allocate the wrong texture size. */}
               <source
                 media="(max-width: 760px)"
                 srcSet="/assets/ice-molar-720.webp"

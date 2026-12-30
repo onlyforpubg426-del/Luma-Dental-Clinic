@@ -16,6 +16,9 @@ Use Node.js and npm. The migration was built with Node 26.15.0. From a fresh sou
 | `npm run test:browser` | Exercise key flows and the registry example using headless Microsoft Edge |
 | `npm run test:explorer` | Check hero controls, keyboard search, comparisons, booking handoff, fee links and the smile reveal |
 | `npm run test:design` | Check motion, resizing, review expansion, clinician and fee links, and planner navigation |
+| `npm run test:foundations` | Check fonts, surfaces, keyboard focus, mobile reviews and live accessibility preferences in Edge |
+| `npm run test:controls` | Check presses, cancellation, keyboard navigation, responsive menus, focus return and dialog dismissal |
+| `npm run test:choreography` | Check section links, keyboard focus, fast clinic jumps, reversals and reduced motion |
 | `npm run test:audit` | Compare production layouts and accessibility with the sibling migration backup |
 | `./tests/visual.ps1` | Compare screenshot samples on Windows after the audit |
 
@@ -30,7 +33,34 @@ Use the preview server to review the build. The site uses root-relative URLs and
 - **3D.** The hero uses the supplied 1207 × 1303 PNG as both poster and texture. Run `node scripts/sculpt.mjs` to rebuild the two-root mesh from the cross sections measured from that image. The hidden surfaces are artistic approximations. Molar.jsx controls drag, keyboard rotation, pause and rendering. iceModel.js shades the mesh. A separate model in dentalArch.js shares selection state with the planner chart. Both use the local Three.js r170 module. Keep its license with it.
 - **Motion.** features/hero.js and effects.js retain the original browser animation logic. lifecycle.js coordinates listener and observer cleanup. Check reduced motion, touch, video pause and keyboard behavior after edits.
 - **Treatment explorer.** The header search button and Ctrl or Cmd + K open the catalog on every page. Buttons with `data-explore` open a treatment by catalog index, or search when the value is empty. The comparison lives in memory and uses the same sample pricing and dentist assignments as the treatment pages.
-- **Styles.** Keep the CSS files in public in their current cascade order. Shared typography and colors live in light.css. The final layer in aurora.css covers the hero, treatment explorer, gallery controls and interactive accents. DM Sans and Instrument Serif italic were downloaded from Google Fonts and served locally. Local fonts, media and licenses live in public/assets. Do not edit generated files in dist.
+- **Styles.** Keep the stylesheet order in `index.html`. Shared tokens start in `public/style.css`. The font faces in `public/light.css` use local files in `public/assets`. Edit the source styles and rebuild to update the embedded homepage CSS.
+
+## Design foundations
+
+Use Luma’s existing typography, color and spacing as the starting point. Apply the Apple Design guidance to feedback, depth and accessible behavior.
+
+- **Type and color.** Use `--sans` for DM Sans headings, copy and controls. Reserve `--italic` for Instrument Serif emphasis. Use the size, weight, leading and tracking tokens for each role. Keep navy `--ink` on light surfaces, `--quiet` for supporting text and blue `--accent` for actions.
+- **Layout.** Align sections to `--gutter`. Use `--space` or `--pageGap` for section rhythm and the numbered spacing scale for internal gaps. Keep the hero artwork, hot spots and 3D stages sized relative to their content. Check both sides of the 980px header and 720px spacing breakpoints.
+- **Depth.** Match the radius and shadow to the control, menu or dialog. Use paired surface and blur tokens for overlays. Keep captions readable over photography. Retain a visible focus ring and aim for at least `--target` (44px) on touch controls.
+
+### Motion ownership
+
+Give each animated property one owner. If a scroll stage and a control both need transforms, animate separate wrappers.
+
+| Owner | Responsibility |
+| --- | --- |
+| Browser and React | Native scrolling, focus, pointer handling and immediate state updates. Keep content usable when animation is off. |
+| CSS | Simple hover, focus, press and surface feedback. Keep the cross-document transition opt-in in the early document head. |
+| Web Animations | Existing disclosure, selection and counter-step feedback. Use `timing` in `src/features/motionPolicy.js` (milliseconds). |
+| Motion | Vite converts the zero-bounce `springs` in the same module into CSS curves for press release, the navigation lens and panels. The browser runs the transitions. |
+| GSAP and ScrollTrigger | Coordinated scroll stages in `src/features/motion.js`. Revert timelines and pins on teardown or preference changes. |
+| Three.js | Model rendering and rotation. Keep the existing poster and fallback paths. |
+
+Read `reducedMotion()` or `motionAllowed()` inside effects or event handlers, after static rendering. Listen for changes during long-running effects and remove listeners during cleanup. With reduced motion, show the end state and keep manual controls available. Handle reduced transparency, increased contrast and forced colors independently in CSS.
+
+Use the shared press rules in `public/style.css` for actionable elements. Keep the individual `scale` property separate from scroll transforms. Use `src/components/Dialog.jsx` for native modal focus, Escape and backdrop dismissal. Opening a dialog never delays interaction and closing returns focus immediately.
+
+After changing shared values, run `npm run build`, `npm test`, `npm run test:foundations`, `npm run test:controls` and `npm run test:design`. Check a phone and desktop layout with keyboard navigation and with motion both enabled and reduced.
 
 ## React Bits
 
@@ -40,7 +70,15 @@ The official registry in components.json uses the @react-bits namespace and Java
 npx shadcn@latest add @react-bits/ComponentName-JS-CSS --path src/components/react-bits
 ```
 
-Finder.jsx uses the registry components SpotlightCard and CountUp. CountUp loads near the finder when motion is enabled. GSAP and ScrollTrigger load on phones and desktops when motion is enabled. features/motion.js controls the director portrait and three-stage visit tour. The portrait releases into the biography on smaller screens. The visit slides stack when they cannot fit or reduced motion is enabled. Verify the transitions with `node tests/mobileMotion.js`. The local development demo at /tests/bits.html remains available.
+Finder.jsx uses the registry components SpotlightCard and CountUp. CountUp loads near the finder when motion is enabled. The local development demo at /tests/bits.html remains available.
+
+## Scroll choreography
+
+The director portrait and three-clinic track in `src/features/motion.js` follow native scroll position directly. Keep headings, actions, reviews and navigation readable on arrival. The hero flight and treatment model keep their own rendering paths.
+
+The director holds for 20% of a small viewport height on spacious desktops. Compact or overflowing biographies stay in normal flow. The clinic section occupies 240svh on desktop and 220svh at widths up to 980px. At heights of 600px or less, or when the content cannot fit, the cards stack and the clinic buttons jump straight to them. Reduced motion uses a static list. Keep native section links and check the map, treatment finder and focus return when editing the page.
+
+Run `npm run test:choreography`, `node tests/landing.js` and `node tests/mobileMotion.js` against the production build after changing scroll distances.
 
 Use public/luma.css for the redesign and src/data/finder.js for the group introductions. Keep the sample profile, gallery, review, fee and booking disclosures until real clinic content and booking are approved. The pre-redesign React snapshot is in ../migration-backups/before-redesign. Its dist directory contains the previous static build.
 
